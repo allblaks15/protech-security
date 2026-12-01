@@ -91,5 +91,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/pay/:token",
+      "destination": "/api/pay?i=:token"
+    }
   ]
 }

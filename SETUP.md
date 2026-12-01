@@ -1,7 +1,7 @@
 # Protech Digital: switching on the order system
 
 The website is live. Orders, payments and invoice emails need three accounts connected.
-Until then, orders placed on the site are emailed to info@pro-tech.co.ke via FormSubmit.
+Until then, orders placed on the site are emailed to hello@pro-tech.co.ke via FormSubmit.
 
 Already set in Vercel (Project > Settings > Environment Variables):
 `PAYSTACK_SECRET_KEY`, `SITE_URL`, `ADMIN_EMAIL`, `ADMIN_EMAILS`, `EMAIL_FROM`, `CRON_SECRET`.

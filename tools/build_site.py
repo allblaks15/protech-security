@@ -8,7 +8,7 @@ import json, subprocess, html, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://pro-tech.co.ke"
 PHONE, PHONE_H, WA = "+254725310112", "0725 310 112", "https://wa.me/254725310112"
-EMAIL = "info@pro-tech.co.ke"
+EMAIL = "hello@pro-tech.co.ke"
 BRAND = "Protech Digital"
 
 PRICING = json.loads(subprocess.check_output(
@@ -519,7 +519,7 @@ def build():
     # ---------- Contact ----------
     pages["contact"] = page("contact",
       "Contact Protech Digital | Web Design & SEO Company Nairobi",
-      "Call, WhatsApp or email Protech Digital in Nairobi about your website, SEO or digital marketing. 0725 310 112, info@pro-tech.co.ke.",
+      "Call, WhatsApp or email Protech Digital in Nairobi about your website, SEO or digital marketing. 0725 310 112, hello@pro-tech.co.ke.",
       f"""<section class="page-hero"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">Contact</li></ol></nav>
   <h1>Talk to us today</h1><p class="lede">Ask us anything about your website, SEO or marketing. We usually reply within the hour during working hours.</p>

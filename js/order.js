@@ -132,7 +132,7 @@
   function fallbackEmail(payload, c) {
     // If the payment system is not switched on yet, still capture the order by email.
     var lines = c.items.map(function (i) { return i[0] + ": " + kes(i[1]); }).join("\n");
-    return fetch("https://formsubmit.co/ajax/info@pro-tech.co.ke", {
+    return fetch("https://formsubmit.co/ajax/hello@pro-tech.co.ke", {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ _subject: "New online order (payment system offline)", Name: payload.name, email: payload.email, Phone: payload.phone,
         Business: payload.business, Order: lines, Total: kes(c.total), "Payment option": payload.payOption, Notes: payload.notes, _template: "box" })
