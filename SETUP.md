@@ -8,7 +8,7 @@ Already set in Vercel (Project > Settings > Environment Variables):
 
 ## 1. Supabase (database and staff logins)
 1. Create a free project at supabase.com.
-2. SQL Editor > New query > paste `supabase/schema.sql` > Run.
+2. SQL Editor > New query > paste `supabase/migrations/20261201000000_order_system.sql` > Run (not needed if the GitHub integration has deployed it).
 3. Authentication > Users > Add user: `info@pro-tech.co.ke` with a strong password. This is the admin login.
 4. Project Settings > API: copy the Project URL and the `service_role` key into Vercel as
    `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
