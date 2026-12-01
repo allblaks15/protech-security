@@ -4,9 +4,92 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.pro-tech.co.ke" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.pro-tech.co.ke"
+        }
+      ],
       "destination": "https://pro-tech.co.ke/:path*",
       "permanent": true
+    },
+    {
+      "source": "/services/:slug(access-control|alarm-systems|armed-security|cash-in-transit|cctv|close-protection|event-security|fire-response|forensics|investigations|k9-dog-units|manned-guarding|rapid-response|residential-security|risk-consulting|security-contractor|security-training|vehicle-tracking)",
+      "destination": "/services/web-development",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/quote",
+      "destination": "/order",
+      "permanent": true
+    },
+    {
+      "source": "/thank-you",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/lib/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/package.json",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/reminders",
+      "schedule": "0 6 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ]
 }

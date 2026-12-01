@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /thank-you
+Disallow: /admin
+Disallow: /payment
+Disallow: /api/
 
 Sitemap: https://pro-tech.co.ke/sitemap.xml

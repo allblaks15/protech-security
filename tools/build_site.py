@@ -1,0 +1,607 @@
+"""Builds the static pages of pro-tech.co.ke (Protech Digital).
+
+Run from the project root:  python tools/build_site.py
+Prices come from lib/pricing.js (the same file the checkout uses), so they never drift apart.
+"""
+import json, subprocess, html, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = "https://pro-tech.co.ke"
+PHONE, PHONE_H, WA = "+254725310112", "0725 310 112", "https://wa.me/254725310112"
+EMAIL = "info@pro-tech.co.ke"
+BRAND = "Protech Digital"
+
+PRICING = json.loads(subprocess.check_output(
+    ["node", "--input-type=module", "-e",
+     "import('./lib/pricing.js').then(m=>console.log(JSON.stringify(m.PRICING)))"], cwd=ROOT))
+
+def kes(n): return f"KES {n:,}"
+def esc(s): return html.escape(s, quote=True)
+
+ICON = {
+ "code": '<path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/><path d="M14 4l-4 16"/>',
+ "search": '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+ "mega": '<path d="M3 11v2a1 1 0 001 1h3l5 4V6L7 10H4a1 1 0 00-1 1z"/><path d="M16 8a5 5 0 010 8"/><path d="M19 5a9 9 0 010 14"/>',
+ "money": '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+ "chat": '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M9 10h6M9 13h4"/>',
+ "ads": '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+ "server": '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+ "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+ "cart": '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.5L22 8H6"/>',
+ "chart": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ "phone": '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+ "link": '<path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/>',
+ "report": '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-4"/>',
+ "shield": '<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+}
+def icon(name, sw="2"):
+    return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[name]}</svg>'
+WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'
+MARK = '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0a1630"/><path d="M13 29V11h8.5a6 6 0 010 12H17" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28.5" cy="29" r="2.6" fill="#22c55e"/></svg>'
+
+NAV = [("services/web-development", "Web Development"), ("services/seo", "SEO"), ("services/digital-marketing", "Digital Marketing"), ("pricing", "Pricing"), ("about", "About"), ("contact", "Contact")]
+
+ORG = {
+ "@context": "https://schema.org", "@type": "ProfessionalService", "@id": SITE + "/#organization",
+ "name": BRAND, "alternateName": "Protech Digital Kenya", "url": SITE + "/", "logo": SITE + "/images/icon-512.png",
+ "image": SITE + "/images/share-logo.jpg", "email": EMAIL, "telephone": PHONE, "priceRange": "KES",
+ "description": "Web development, SEO and digital marketing company in Nairobi, Kenya. Websites with free M-Pesa, WhatsApp and call integration and one month of free Google Ads.",
+ "address": {"@type": "PostalAddress", "addressLocality": "Nairobi", "addressCountry": "KE"},
+ "areaServed": {"@type": "Country", "name": "Kenya"},
+ "openingHoursSpecification": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "08:00", "closes": "19:00"},
+ "knowsAbout": ["Web development", "Web design", "Search engine optimisation", "Digital marketing", "Google Ads", "M-Pesa integration"],
+}
+
+def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False, scripts=(), og_type="website", crumbs=None):
+    pre = "../" * depth
+    canonical = SITE + "/" + ("" if path == "index" else path)
+    ld = [ORG] if path == "index" else []
+    if crumbs:
+        ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + "/" + u} for i, (u, n) in enumerate([("", "Home")] + crumbs)]})
+    ld += list(schema)
+    ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
+    nav_html = "".join(
+        f'<li><a href="{pre}{u}"{" aria-current=\"page\"" if u == nav else ""}>{n}</a></li>' for u, n in NAV)
+    script_html = "".join(f'<script src="{pre}{s}" defer></script>\n' for s in scripts)
+    robots = "noindex,nofollow" if noindex else "index,follow,max-image-preview:large"
+    return f"""<!doctype html>
+<html lang="en-KE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{canonical}">
+<meta name="theme-color" content="#0a1630">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="{BRAND}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{SITE}/images/share-logo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{SITE}/images/share-logo.jpg">
+<meta name="geo.region" content="KE-110">
+<meta name="geo.placename" content="Nairobi">
+<link rel="icon" href="{pre}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{pre}images/favicon-48.png?v=3" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="{pre}images/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+<link rel="stylesheet" href="{pre}css/style.css?v=3">
+{ld_html}</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="topbar">Everything is going digital. Don't be left behind: <a href="{pre}order">order your website today</a> and get 1 month of Google Ads FREE.</div>
+<header class="site-header"><div class="wrap nav-row">
+  <a class="brand" href="{pre or './'}">{MARK}Protech<span>Digital</span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav class="site-nav" id="site-nav" aria-label="Main">
+    <ul>{nav_html}</ul>
+    <a class="btn btn-green" href="{pre}order">Order now</a>
+  </nav>
+</div></header>
+<main id="main">
+{body.replace("{pre}", pre).replace('href=""', 'href="./"')}
+</main>
+<footer class="site-footer"><div class="wrap">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="{pre or './'}">{MARK}Protech<span>Digital</span></a>
+      <p>Web development, SEO and digital marketing company in Nairobi, Kenya. We build websites that bring you paying clients.</p>
+      <p><a href="tel:{PHONE}">{PHONE_H}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+    </div>
+    <div><h2>Services</h2><ul>
+      <li><a href="{pre}services/web-development">Website design &amp; development</a></li>
+      <li><a href="{pre}services/seo">SEO services</a></li>
+      <li><a href="{pre}services/digital-marketing">Digital marketing</a></li>
+      <li><a href="{pre}pricing">Hosting &amp; domains</a></li>
+    </ul></div>
+    <div><h2>Company</h2><ul>
+      <li><a href="{pre}about">About us</a></li>
+      <li><a href="{pre}contact">Contact</a></li>
+      <li><a href="{pre}order">Order online</a></li>
+      <li><a href="{pre}terms">Terms &amp; payment policy</a></li>
+    </ul></div>
+    <div><h2>Where we work</h2><ul>
+      <li>Nairobi CBD &amp; Westlands</li><li>Kilimani, Upper Hill &amp; Karen</li><li>Mombasa, Kisumu, Nakuru</li><li>Clients across Kenya, online</li>
+    </ul></div>
+  </div>
+  <div class="foot-bottom"><span>&copy; <span data-year>2026</span> {BRAND}. All rights reserved.</span><span>Secure payments by Paystack: M-Pesa &amp; cards</span></div>
+</div></footer>
+<a class="wa-float" href="{WA}?text=Hi%20Protech%20Digital%2C%20I%20want%20a%20website" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{WA_SVG}</a>
+<nav class="mobile-cta" aria-label="Quick actions"><a href="tel:{PHONE}">Call us</a><a href="{pre}order">Order now</a></nav>
+<script src="{pre}js/main.js?v=3" defer></script>
+{script_html}</body>
+</html>
+"""
+
+def faq_block(items):
+    return '<div class="faq">' + "".join(f"<details><summary>{q}</summary><div><p>{a}</p></div></details>" for q, a in items) + "</div>"
+
+def faq_schema(items):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+
+FREEBIES = f"""<div class="freebies">
+  <div class="freebie"><span class="ico">{icon("money")}</span><div><strong>FREE M-Pesa integration</strong><span>Customers pay you straight from your website.</span></div></div>
+  <div class="freebie"><span class="ico">{icon("chat")}</span><div><strong>FREE WhatsApp &amp; call integration</strong><span>One tap and a customer is chatting or calling you.</span></div></div>
+  <div class="freebie"><span class="ico">{icon("ads")}</span><div><strong>FREE 1 month of Google Ads</strong><span>To get your first paying clients, fast.</span></div></div>
+</div>"""
+
+def price_cards(items, period, order_query, cta="Choose"):
+    out = []
+    for it in items:
+        if not it["price"]: continue
+        pop = it.get("popular")
+        feats = "".join(f"<li>{esc(f)}</li>" for f in it.get("features", []))
+        out.append(f"""<article class="card price-card{' popular' if pop else ''}">{'<span class="badge-pop">Most popular</span>' if pop else ''}
+  <h3>{esc(it['label'])}</h3><p class="price">{kes(it['price'])} <small>{period}</small></p>
+  <ul class="ticks">{feats}</ul>
+  <a class="btn {'btn-green' if pop else 'btn-ink'} btn-block" href="{{pre}}order?{order_query}={it['id']}">{cta} {esc(it['label'])}</a>
+</article>""")
+    return "".join(out)
+
+def cta_band(title="Your competitors are already online. Are you?", text="Order your website today. It comes with FREE M-Pesa, WhatsApp and call integration plus 1 month of Google Ads."):
+    return f"""<section class="cta-band"><div class="wrap">
+  <div><h2>{title}</h2><p>{text}</p></div>
+  <div class="actions"><a class="btn btn-ink btn-lg" href="{{pre}}order">Order online now</a><a class="btn btn-outline btn-lg" href="{WA}" target="_blank" rel="noopener">WhatsApp us</a></div>
+</div></section>"""
+
+PAIN = """<div class="vs">
+  <div class="card bad"><h3>Without a website, every day you&#39;re&hellip;</h3><ul>
+    <li>Losing customers who search Google and find your competitor first</li>
+    <li>Looking less trustworthy than businesses that are online</li>
+    <li>Depending on walk-ins and word of mouth alone</li>
+    <li>Missing orders that come in at night and on weekends</li>
+    <li>Paying for adverts that send people nowhere</li>
+  </ul></div>
+  <div class="card good"><h3>With a Protech Digital website you&hellip;</h3><ul>
+    <li>Show up on Google when customers search for what you sell</li>
+    <li>Get paid by M-Pesa straight from your site</li>
+    <li>Get WhatsApp messages and calls with one tap</li>
+    <li>Look professional and trusted from day one</li>
+    <li>Get your first clients with 1 FREE month of Google Ads</li>
+  </ul></div>
+</div>"""
+
+SERP = """<div class="hero-visual" aria-hidden="true">
+  <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span class="url">google.co.ke</span></div>
+    <div class="serp"><div class="serp-search">best salon in Westlands Nairobi</div>
+      <div class="serp-item you"><small>yourbusiness.co.ke</small><b>Your Business: Book online, pay by M-Pesa</b><span></span><span></span></div>
+      <div class="serp-item dim"><small>competitor.co.ke</small><b>Competitor Ltd</b><span></span><span></span></div>
+      <div class="serp-item dim"><small>directory.ke</small><b>Listings in Nairobi</b><span></span><span></span></div>
+    </div></div>
+  <div class="float-chip chip-a"><span class="ic">&#128176;</span><span>New M-Pesa payment<small>KES 4,500 received</small></span></div>
+  <div class="float-chip chip-b"><span class="ic">&#128172;</span><span>New WhatsApp lead<small>&ldquo;Do you deliver today?&rdquo;</small></span></div>
+</div>"""
+
+STEPS = """<ol class="steps">
+  <li><h3>Order online</h3><p>Pick your domain, hosting and design package, or an SEO or marketing plan. See your total instantly.</p></li>
+  <li><h3>Pay 80% or in full</h3><p>Pay securely with M-Pesa or card. With the 80% option, the 20% balance is due only when the work is done.</p></li>
+  <li><h3>We build &amp; launch</h3><p>We design, build and launch your site with M-Pesa, WhatsApp and call buttons set up.</p></li>
+  <li><h3>You get clients</h3><p>We help your site climb Google and run 1 month of Google Ads free to bring your first paying clients.</p></li>
+</ol>"""
+
+def svc_cards():
+    return f"""<div class="grid g3">
+  <article class="card"><span class="ico">{icon("code")}</span><h3><a href="{{pre}}services/web-development">Website design &amp; development</a></h3><p>Fast, mobile-friendly business websites and online shops, built to turn visitors into paying customers.</p><a class="more" href="{{pre}}services/web-development">Web development &rarr;</a></article>
+  <article class="card"><span class="ico">{icon("search")}</span><h3><a href="{{pre}}services/seo">SEO services</a></h3><p>Rank on the first page of Google for the searches your customers make. Includes quality backlinks and monthly reports.</p><a class="more" href="{{pre}}services/seo">SEO packages &rarr;</a></article>
+  <article class="card"><span class="ico">{icon("mega")}</span><h3><a href="{{pre}}services/digital-marketing">Digital marketing</a></h3><p>Google Ads, Facebook, Instagram and TikTok campaigns and content that bring enquiries every week.</p><a class="more" href="{{pre}}services/digital-marketing">Marketing packages &rarr;</a></article>
+</div>"""
+
+HOME_FAQ = [
+ ("How much does a website cost in Kenya?", f"Our business websites start at {kes(PRICING['design'][0]['price'])} for design and build, plus your domain (from {kes(PRICING['domains'][0]['price'])} a year) and hosting (from {kes(PRICING['hosting'][0]['price'])} a year). The order page shows your exact total before you pay."),
+ ("Can I pay in instalments?", "Yes. You can pay the full amount, or pay 80% of the website cost to start and the remaining 20% when your website is complete. SEO and marketing packages are paid one month at a time, with the first month paid when you order."),
+ ("Does my website come with M-Pesa?", "Yes. Every website package includes free M-Pesa integration, free WhatsApp and click-to-call buttons, and one free month of Google Ads to get your first paying clients."),
+ ("Will my website appear on Google?", "We build every site with on-page SEO so Google can find it, and we help your website rank among the first results for your services. For competitive searches, our SEO packages add backlinks, content and monthly ranking reports."),
+ ("How long does it take to build a website?", "Most business websites are ready in 7 to 14 days after we receive your content. Online shops take a little longer, depending on the number of products."),
+ ("Do you work outside Nairobi?", "Yes. We are based in Nairobi and work with businesses across Kenya. Everything, from ordering to payment and updates, can be done online."),
+]
+
+def build():
+    pages = {}
+    # ---------- Home ----------
+    pages["index"] = page("index",
+      "Web Development & SEO Company in Nairobi, Kenya | Protech Digital",
+      "Web design, SEO and digital marketing company in Nairobi. Websites with free M-Pesa, WhatsApp and call integration plus 1 free month of Google Ads. Order online.",
+      f"""<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="pill"><span class="dot"></span> Web development, SEO &amp; digital marketing in Nairobi</span>
+    <h1>Your customers are on Google. <em>Are you?</em></h1>
+    <p class="lede">Every day without a website, customers find your competitors instead of you. Protech Digital builds websites that rank on Google and bring you paying clients. Everything is going digital, so don&#39;t be left behind.</p>
+    <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Get my website now</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
+    <ul class="ticks"><li>FREE M-Pesa integration</li><li>FREE WhatsApp &amp; call buttons</li><li>FREE 1 month Google Ads</li><li>Pay 80% now, 20% on completion</li></ul>
+  </div>
+  {SERP}
+</div></section>
+<div class="alert-band"><div class="wrap">&#9888;&#65039; Right now, someone in Nairobi is searching for what you sell, and buying from whoever shows up first. <a href="{{pre}}order">Make sure it&#39;s you &rarr;</a></div></div>
+<section class="section"><div class="wrap">
+  <div class="section-head center"><span class="eyebrow">Free with every website</span><h2>Everything you need to start getting paid online</h2><p>Every website package includes these at no extra cost.</p></div>
+  {FREEBIES}
+</div></section>
+<section class="section soft"><div class="wrap">
+  <div class="section-head center"><span class="eyebrow">The cost of waiting</span><h2>No website means no new paying clients</h2><p>Kenyan customers search, compare and pay on their phones. If they can&#39;t find you online, they can&#39;t buy from you.</p></div>
+  {PAIN}
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Our services</span><h2>Web development, SEO and digital marketing in Nairobi</h2><p>One team to build your website, get it ranking on Google and fill it with customers.</p></div>
+  {svc_cards()}
+</div></section>
+<section class="section dark"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">How it works</span><h2>From order to paying clients in 4 steps</h2><p>Order online in minutes. No long meetings, no surprises.</p></div>
+  {STEPS}
+  <p style="margin-top:36px"><a class="btn btn-green btn-lg" href="{{pre}}order">Start my order</a></p>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head center"><span class="eyebrow">Website packages</span><h2>Simple prices. See your total before you pay.</h2><p>Design and build is a one-off price. Add a domain and hosting on the order page.</p></div>
+  <div class="grid g3">{price_cards(PRICING['design'], 'one-off', 'design', 'Order')}</div>
+  <p style="text-align:center;margin-top:24px"><a href="{{pre}}pricing">See hosting, domain, SEO and marketing prices &rarr;</a></p>
+</div></section>
+<section class="section soft"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Why Protech Digital</span><h2>A web development company that cares about your sales</h2></div>
+  <div class="grid g4">
+    <div class="card"><span class="ico">{icon("search")}</span><h3>Built to rank</h3><p>SEO is built into every site so Google can find you and show you to buyers.</p></div>
+    <div class="card"><span class="ico">{icon("money")}</span><h3>Built to sell</h3><p>M-Pesa, WhatsApp and call buttons turn visitors into paying customers.</p></div>
+    <div class="card"><span class="ico">{icon("shield")}</span><h3>Fair payment terms</h3><p>Pay 80% to start and 20% only when your website is done.</p></div>
+    <div class="card"><span class="ico">{icon("report")}</span><h3>Monthly reports</h3><p>SEO and marketing clients get a clear report every month.</p></div>
+  </div>
+</div></section>
+<section class="section"><div class="narrow">
+  <div class="section-head"><span class="eyebrow">Questions</span><h2>Frequently asked questions</h2></div>
+  {faq_block(HOME_FAQ)}
+</div></section>
+{cta_band()}""",
+      schema=[faq_schema(HOME_FAQ)])
+
+    # ---------- Service pages ----------
+    web_faq = [
+      ("How much does website design cost in Nairobi?", f"Our packages start at {kes(PRICING['design'][0]['price'])} for a 5-page business website, {kes(PRICING['design'][1]['price'])} for a 10-page site with SEO, and {kes(PRICING['design'][2]['price'])} for an online shop. Domain and hosting are added on the order page."),
+      ("Is M-Pesa integration really free?", "Yes. Every website package includes M-Pesa integration, WhatsApp chat and click-to-call buttons at no extra cost."),
+      ("Can I update the website myself?", "Yes. We can set up an easy editor and show you how to change text, photos and products."),
+      ("Do I own my website and domain?", "Yes. The domain is registered in your name, and once your invoices are paid the website is yours."),
+    ]
+    pages["services/web-development"] = page("services/web-development",
+      "Web Design & Development Company in Nairobi, Kenya | Protech Digital",
+      "Professional website design and development in Nairobi, Kenya. Business websites and online shops with free M-Pesa, WhatsApp & call integration. From KES 25,000.",
+      f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">Web development</li></ol></nav>
+  <h1>Website design &amp; development in Nairobi that brings you clients</h1>
+  <p class="lede">A website is your best salesperson: it works 24/7, never takes leave and answers customers while you sleep. We design fast, mobile-friendly websites for Kenyan businesses that rank on Google and turn visitors into paying customers.</p>
+  <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order?website=1">Order my website</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head center"><span class="eyebrow">Included free</span><h2>Every website comes with</h2></div>
+  {FREEBIES}
+</div></section>
+<section class="section soft"><div class="wrap">
+  <div class="section-head center"><span class="eyebrow">Design packages</span><h2>Website design packages</h2><p>One-off price for design and build. Pick your domain and hosting when you order.</p></div>
+  <div class="grid g3">{price_cards(PRICING['design'], 'one-off', 'design', 'Order')}</div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Hosting</span><h2>Fast, secure web hosting in Kenya</h2><p>Every hosting plan includes free SSL, daily backups and business email at your own domain.</p></div>
+  <div class="grid g3">{price_cards(PRICING['hosting'], 'per year', 'hosting', 'Choose')}</div>
+</div></section>
+<section class="section soft"><div class="wrap prose">
+  <h2>What you get from our web development team</h2>
+  <ul class="ticks">
+    <li>A custom design that matches your brand, not a copy-paste template</li>
+    <li>Mobile-first: looks great and loads fast on any phone</li>
+    <li>On-page SEO so Google can find and rank you</li>
+    <li>M-Pesa checkout, WhatsApp chat and click-to-call buttons</li>
+    <li>Google Business Profile, Analytics and Search Console set up</li>
+    <li>Business email at your domain (for example info@yourbusiness.co.ke)</li>
+    <li>1 month of FREE Google Ads to bring your first paying clients</li>
+  </ul>
+  <h2>Websites for every Kenyan business</h2>
+  <p>Shops, salons, restaurants, schools, clinics, law firms, real estate agents, contractors, churches, NGOs and online sellers: if your customers use a phone, you need a website that sells for you.</p>
+</div></section>
+<section class="section"><div class="narrow"><h2>Web development FAQs</h2>{faq_block(web_faq)}</div></section>
+{cta_band("Stop losing customers to businesses that are online", "Order your website now and pay just 80% to get started.")}""",
+      depth=1, nav="services/web-development", crumbs=[("services/web-development", "Web development")],
+      schema=[faq_schema(web_faq), {"@context": "https://schema.org", "@type": "Service", "serviceType": "Web design and development", "provider": {"@id": SITE + "/#organization"}, "areaServed": "Kenya",
+              "offers": [{"@type": "Offer", "name": d["label"], "price": d["price"], "priceCurrency": "KES"} for d in PRICING["design"]]}])
+
+    seo = PRICING["monthly"]["seo"]["packages"]
+    seo_faq = [
+      ("How long does SEO take to work?", "Most sites see movement in 1 to 3 months, and strong results in 3 to 6 months, depending on how competitive your keywords are. That is why we offer 1, 3 and 6 month plans."),
+      ("What are backlinks and why do they matter?", "Backlinks are links to your website from other websites. Google treats quality backlinks as votes of trust, so they are one of the biggest factors in ranking on page 1. Every SEO package includes backlinks every month."),
+      ("How do I pay for SEO?", "Choose a package and a duration of 1, 3 or 6 months. You pay the first month in full when you order, and each following month is invoiced every 30 days."),
+      ("Will I get reports?", "Yes. Every SEO package includes a monthly report showing your rankings, traffic and the work done."),
+    ]
+    pages["services/seo"] = page("services/seo",
+      "SEO Company in Kenya | SEO Services Nairobi with Backlinks | Protech Digital",
+      "SEO services in Nairobi, Kenya that get you on Google page 1. Packages include quality backlinks and monthly reports. 1, 3 or 6 month plans from KES 15,000/month.",
+      f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">SEO</li></ol></nav>
+  <h1>SEO services in Kenya: get found on Google page 1</h1>
+  <p class="lede">Most people never scroll past the first page of Google. If you are not there, your competitors get the call. Our SEO packages include on-page SEO, quality backlinks and a monthly report, so you can see your rankings climb.</p>
+  <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order?seo=growth">Choose an SEO package</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}Free SEO check on WhatsApp</a></div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head center"><span class="eyebrow">SEO packages</span><h2>Monthly SEO packages with backlinks</h2><p>Choose 1, 3 or 6 months. Pay the first month in full when you order. All packages include a monthly report.</p></div>
+  <div class="grid g3">{price_cards(seo, 'per month', 'seo', 'Choose')}</div>
+</div></section>
+<section class="section soft"><div class="wrap">
+  <div class="section-head"><h2>What our SEO service includes</h2></div>
+  <div class="grid g4">
+    <div class="card"><span class="ico">{icon("search")}</span><h3>Keyword research</h3><p>We find the searches your buyers make in Nairobi and across Kenya.</p></div>
+    <div class="card"><span class="ico">{icon("code")}</span><h3>On-page &amp; technical SEO</h3><p>Titles, speed, mobile, structure and schema fixed so Google loves your site.</p></div>
+    <div class="card"><span class="ico">{icon("link")}</span><h3>Quality backlinks</h3><p>Links from relevant, trusted websites every month to build your authority.</p></div>
+    <div class="card"><span class="ico">{icon("report")}</span><h3>Monthly reports</h3><p>Clear reports on rankings, traffic and leads, every month.</p></div>
+  </div>
+</div></section>
+<section class="section"><div class="narrow"><h2>SEO FAQs</h2>{faq_block(seo_faq)}</div></section>
+{cta_band("Every day off page 1 is customers lost", "Start your SEO plan today. First month paid on order, monthly reports included.")}""",
+      depth=1, nav="services/seo", crumbs=[("services/seo", "SEO")],
+      schema=[faq_schema(seo_faq), {"@context": "https://schema.org", "@type": "Service", "serviceType": "Search engine optimisation", "provider": {"@id": SITE + "/#organization"}, "areaServed": "Kenya",
+              "offers": [{"@type": "Offer", "name": d["label"], "price": d["price"], "priceCurrency": "KES"} for d in seo]}])
+
+    mk = PRICING["monthly"]["marketing"]["packages"]
+    mk_faq = [
+      ("Which platforms do you manage?", "Google Ads, Facebook, Instagram and TikTok, depending on your package and where your customers spend time."),
+      ("Is ad spend included?", "Our packages cover strategy, content and campaign management. The budget you pay Google or Meta to show your ads is separate, and we agree it with you first. Website clients also get 1 month of Google Ads free."),
+      ("How do I pay for digital marketing?", "Choose a package and a duration of 1, 3 or 6 months. The first month is paid in full when you order, and each following month is invoiced every 30 days."),
+      ("Will I see results?", "Every package includes a monthly performance report showing reach, clicks, leads and what we will improve next month."),
+    ]
+    pages["services/digital-marketing"] = page("services/digital-marketing",
+      "Digital Marketing Agency in Nairobi, Kenya | Google & Social Media Ads | Protech Digital",
+      "Digital marketing agency in Nairobi: Google Ads, Facebook, Instagram and TikTok marketing that brings enquiries. Monthly reports. 1, 3 or 6 month plans.",
+      f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">Digital marketing</li></ol></nav>
+  <h1>Digital marketing in Nairobi that brings paying clients</h1>
+  <p class="lede">Your customers spend hours a day on Google, Facebook, Instagram and TikTok. We put your business in front of them with content and ads that get enquiries, and report results every month.</p>
+  <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order?marketing=growth">Choose a marketing package</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head center"><span class="eyebrow">Marketing packages</span><h2>Monthly digital marketing packages</h2><p>Choose 1, 3 or 6 months. Pay the first month in full when you order. Monthly reports included.</p></div>
+  <div class="grid g3">{price_cards(mk, 'per month', 'marketing', 'Choose')}</div>
+</div></section>
+<section class="section soft"><div class="wrap">
+  <div class="grid g4">
+    <div class="card"><span class="ico">{icon("ads")}</span><h3>Google Ads</h3><p>Show up at the top of Google the moment someone searches for you.</p></div>
+    <div class="card"><span class="ico">{icon("mega")}</span><h3>Social media marketing</h3><p>Designed posts, reels and stories that build trust and bring messages.</p></div>
+    <div class="card"><span class="ico">{icon("chat")}</span><h3>WhatsApp lead campaigns</h3><p>Ads that open a WhatsApp chat with you, the way Kenyans like to buy.</p></div>
+    <div class="card"><span class="ico">{icon("report")}</span><h3>Monthly reports</h3><p>Know exactly what you got for your money, every month.</p></div>
+  </div>
+</div></section>
+<section class="section"><div class="narrow"><h2>Digital marketing FAQs</h2>{faq_block(mk_faq)}</div></section>
+{cta_band("Everything is going digital. Don't be left behind.", "Start your marketing plan today and get your phone ringing.")}""",
+      depth=1, nav="services/digital-marketing", crumbs=[("services/digital-marketing", "Digital marketing")],
+      schema=[faq_schema(mk_faq), {"@context": "https://schema.org", "@type": "Service", "serviceType": "Digital marketing", "provider": {"@id": SITE + "/#organization"}, "areaServed": "Kenya",
+              "offers": [{"@type": "Offer", "name": d["label"], "price": d["price"], "priceCurrency": "KES"} for d in mk]}])
+
+    # ---------- Pricing ----------
+    dom = "".join(f"<li>{esc(d['label'])}: <strong>{kes(d['price'])}</strong></li>" for d in PRICING["domains"] if d["price"])
+    pages["pricing"] = page("pricing",
+      "Website, Hosting, SEO & Marketing Prices in Kenya | Protech Digital",
+      "Clear prices for website design, hosting, domains (.co.ke & .com), SEO and digital marketing in Kenya. Pay 80% now and 20% on completion.",
+      f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">Pricing</li></ol></nav>
+  <h1>Pricing</h1><p class="lede">No hidden costs. Build your order online and see your exact total before you pay. Websites: pay 80% now and 20% when it&#39;s done.</p>
+</div></section>
+<section class="section"><div class="wrap"><div class="section-head"><h2>Website design &amp; build</h2><p>One-off price. Includes FREE M-Pesa, WhatsApp &amp; call integration and 1 month of Google Ads.</p></div><div class="grid g3">{price_cards(PRICING['design'], 'one-off', 'design', 'Order')}</div></div></section>
+<section class="section soft"><div class="wrap"><div class="section-head"><h2>Hosting</h2></div><div class="grid g3">{price_cards(PRICING['hosting'], 'per year', 'hosting', 'Choose')}</div>
+<div class="card" style="margin-top:22px"><h3>Domain names</h3><ul class="ticks">{dom}</ul></div></div></section>
+<section class="section"><div class="wrap"><div class="section-head"><h2>SEO packages</h2><p>Monthly, with backlinks and a monthly report. 1, 3 or 6 months; first month paid on order.</p></div><div class="grid g3">{price_cards(seo, 'per month', 'seo', 'Choose')}</div></div></section>
+<section class="section soft"><div class="wrap"><div class="section-head"><h2>Digital marketing packages</h2><p>Monthly, with a monthly report. 1, 3 or 6 months; first month paid on order.</p></div><div class="grid g3">{price_cards(mk, 'per month', 'marketing', 'Choose')}</div></div></section>
+{cta_band()}""", nav="pricing", crumbs=[("pricing", "Pricing")])
+
+    # ---------- Order ----------
+    pages["order"] = page("order",
+      "Order a Website, SEO or Digital Marketing Online | Protech Digital",
+      "Order your website, hosting, domain, SEO or digital marketing package online. See your total instantly and pay 80% or in full by M-Pesa or card.",
+      f"""<section class="page-hero" style="padding:40px 0 44px"><div class="wrap">
+  <h1>Order online</h1>
+  <p class="lede">Choose what you need, see your total, then pay securely by M-Pesa or card. We help your website rank among the first results on Google so you get clients, and every website comes with 1 month of FREE Google Ads to get your first paying clients.</p>
+</div></section>
+<section class="section" style="padding-top:36px"><div class="wrap">
+<form id="order-form" class="order-layout" novalidate>
+  <div>
+    <div class="step-box"><h2><span class="n">1</span>What do you need?</h2>
+      <div class="svc-pick">
+        <label class="opt"><input type="checkbox" name="want" value="website"><span class="box"><strong>{icon("code")} Website</strong>Domain, hosting &amp; design</span></label>
+        <label class="opt"><input type="checkbox" name="want" value="seo"><span class="box"><strong>{icon("search")} SEO</strong>Rank on Google page 1</span></label>
+        <label class="opt"><input type="checkbox" name="want" value="marketing"><span class="box"><strong>{icon("mega")} Digital marketing</strong>Ads &amp; social media</span></label>
+      </div>
+    </div>
+    <div class="step-box" id="box-website" hidden><h2><span class="n">2</span>Your website</h2>
+      <div class="field"><label for="domain">Domain name you want</label>
+        <div class="domain-row"><input id="domain" name="domain" placeholder="mybusiness.co.ke" autocomplete="off" inputmode="url" spellcheck="false"></div>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:6px"><input type="checkbox" id="own-domain" style="width:auto"> I already own this domain</label>
+        <p class="domain-hint" id="domain-hint" aria-live="polite">We register <strong>.co.ke</strong> ({kes(PRICING['domains'][0]['price'])}/yr) and <strong>.com</strong> ({kes(PRICING['domains'][1]['price'])}/yr). We confirm availability before registering.</p>
+      </div>
+      <div class="sub"><span class="label">Hosting package</span><div class="pkg-grid" data-group="hosting"></div></div>
+      <div class="sub"><span class="label">Design package</span><div class="pkg-grid" data-group="design"></div></div>
+      <p style="margin-top:18px;font-weight:600;color:var(--green-d)">&#10003; FREE M-Pesa integration &nbsp; &#10003; FREE WhatsApp &amp; call integration &nbsp; &#10003; FREE 1 month Google Ads</p>
+    </div>
+    <div class="step-box" id="box-seo" hidden><h2><span class="n">{icon("search")}</span>SEO package</h2>
+      <div class="pkg-grid" data-group="seo"></div>
+      <div class="sub"><span class="label">Project duration</span><div class="seg" data-months="seo"></div></div>
+      <p class="domain-hint">Includes backlinks and a monthly report. You pay the first month in full now; later months are invoiced every 30 days.</p>
+    </div>
+    <div class="step-box" id="box-marketing" hidden><h2><span class="n">{icon("mega")}</span>Digital marketing package</h2>
+      <div class="pkg-grid" data-group="marketing"></div>
+      <div class="sub"><span class="label">Project duration</span><div class="seg" data-months="marketing"></div></div>
+      <p class="domain-hint">Includes a monthly report. You pay the first month in full now; later months are invoiced every 30 days.</p>
+    </div>
+    <div class="step-box"><h2><span class="n">&#9742;</span>Your details</h2>
+      <div class="grid g2" style="gap:0 16px">
+        <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="business">Business name (optional)</label><input id="business" name="business" autocomplete="organization"></div>
+        <div class="field"><label for="email">Email (your invoice is sent here)</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="phone">Phone / M-Pesa number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xx xxx xxx" required></div>
+      </div>
+      <div class="field"><label for="notes">Tell us about your business (optional)</label><textarea id="notes" name="notes" placeholder="What you sell, who your customers are, websites you like..."></textarea></div>
+      <input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p style="font-size:.9rem;color:var(--muted)">By ordering you agree to our <a href="{{pre}}terms" target="_blank">terms &amp; payment policy</a>.</p>
+    </div>
+  </div>
+  <aside class="summary" aria-live="polite">
+    <h2>Your order</h2>
+    <div id="sum-body"><p class="empty">Choose a service to see your total.</p></div>
+    <div id="pay-block" hidden>
+      <div class="pay-opts" id="pay-opts">
+        <label class="opt"><input type="radio" name="payOption" value="deposit" checked><span class="box" style="background:transparent;color:#fff"><strong style="color:#fff">Pay 80% now</strong><span id="dep-txt"></span></span></label>
+        <label class="opt"><input type="radio" name="payOption" value="full"><span class="box" style="background:transparent;color:#fff"><strong style="color:#fff">Pay in full</strong><span id="full-txt"></span></span></label>
+      </div>
+      <div class="now" style="margin-top:12px">Pay now<strong id="pay-now">KES 0</strong><span id="pay-later"></span></div>
+      <p class="rank">&#128640; We&#39;ll help your website rank among the first results on Google so you get clients.</p>
+      <button class="btn btn-green btn-lg btn-block" type="submit" id="pay-btn">Pay securely now</button>
+      <p class="form-status" id="order-status" role="status"></p>
+      <p style="font-size:.8rem;color:#8da0c0;margin:10px 0 0">M-Pesa &amp; cards via Paystack. Your invoice is emailed to you.</p>
+    </div>
+  </aside>
+</form>
+</div></section>""", nav=None, scripts=["js/order.js?v=3"], crumbs=[("order", "Order online")])
+
+    # ---------- Payment result ----------
+    pages["payment"] = page("payment", "Payment status | Protech Digital", "Payment status for your Protech Digital order.",
+      f"""<section class="section"><div class="narrow result" id="pay-result">
+  <div class="big wait">&#8987;</div><h1>Confirming your payment&hellip;</h1><p class="lede">Please wait a moment and don&#39;t close this page.</p>
+</div></section>""", noindex=True, scripts=["js/payment.js?v=3"])
+
+    # ---------- About ----------
+    pages["about"] = page("about",
+      "About Protech Digital | Web Development Company in Nairobi, Kenya",
+      "Protech Digital is a Nairobi web development, SEO and digital marketing company helping Kenyan businesses get found online and get paid.",
+      f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">About</li></ol></nav>
+  <h1>We help Kenyan businesses get found online and get paid</h1>
+  <p class="lede">Protech Digital is a web development, SEO and digital marketing company in Nairobi. We build websites that don&#39;t just look good: they bring in customers.</p>
+</div></section>
+<section class="section"><div class="wrap prose">
+  <h2>Why we exist</h2>
+  <p>Kenyan customers now search, compare and pay on their phones. Too many good businesses lose those customers simply because they can&#39;t be found online, or because their website doesn&#39;t make it easy to call, chat or pay. We fix that.</p>
+  <h2>How we work</h2>
+  <ul class="ticks">
+    <li>Clear, fixed prices you see before you pay</li>
+    <li>Pay 80% to start and 20% only when your website is complete</li>
+    <li>Every website includes M-Pesa, WhatsApp and call integration at no extra cost</li>
+    <li>1 month of free Google Ads to get your first paying clients</li>
+    <li>Monthly reports on every SEO and marketing package</li>
+  </ul>
+  <p><a class="btn btn-green btn-lg" href="{{pre}}order">Start your order</a></p>
+</div></section>
+{cta_band()}""", nav="about", crumbs=[("about", "About")])
+
+    # ---------- Contact ----------
+    pages["contact"] = page("contact",
+      "Contact Protech Digital | Web Design & SEO Company Nairobi",
+      "Call, WhatsApp or email Protech Digital in Nairobi about your website, SEO or digital marketing. 0725 310 112, info@pro-tech.co.ke.",
+      f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">Contact</li></ol></nav>
+  <h1>Talk to us today</h1><p class="lede">Ask us anything about your website, SEO or marketing. We usually reply within the hour during working hours.</p>
+</div></section>
+<section class="section"><div class="wrap grid g2">
+  <div>
+    <div class="card" style="margin-bottom:18px"><h3>{icon("phone")} Call</h3><p><a href="tel:{PHONE}">{PHONE_H}</a><br>Monday to Saturday, 8am to 7pm</p></div>
+    <div class="card" style="margin-bottom:18px"><h3>WhatsApp</h3><p><a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_SVG}Chat on WhatsApp</a></p></div>
+    <div class="card"><h3>Email</h3><p><a href="mailto:{EMAIL}">{EMAIL}</a><br>Nairobi, Kenya</p></div>
+  </div>
+  <form class="card" id="contact-form" action="https://formsubmit.co/{EMAIL}" method="POST" data-ajax="https://formsubmit.co/ajax/{EMAIL}" data-success="Message sent. We'll get back to you shortly.">
+    <h2 style="font-size:1.4rem">Send us a message</h2>
+    <input type="hidden" name="_subject" value="New enquiry from pro-tech.co.ke">
+    <input type="hidden" name="_template" value="table">
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+    <div class="field"><label for="c-name">Name</label><input id="c-name" name="Name" required autocomplete="name"></div>
+    <div class="field"><label for="c-phone">Phone</label><input id="c-phone" name="Phone" type="tel" required autocomplete="tel"></div>
+    <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email"></div>
+    <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="Message" required></textarea></div>
+    <button class="btn btn-green btn-block" type="submit">Send message</button>
+    <p class="form-status" role="status"></p>
+  </form>
+</div></section>""", nav="contact", crumbs=[("contact", "Contact")])
+
+    # ---------- Terms ----------
+    pages["terms"] = page("terms",
+      "Terms & Payment Policy | Protech Digital",
+      "Protech Digital terms and payment policy: deposits, balances, monthly packages, reminders and suspension of hosting and email for unpaid invoices.",
+      f"""<section class="page-hero"><div class="wrap"><h1>Terms &amp; payment policy</h1><p class="lede">Please read these terms before ordering. By placing an order you agree to them.</p></div></section>
+<section class="section"><div class="wrap prose">
+  <h2>1. Website orders</h2>
+  <p>You may pay the full website price when you order, or pay 80% of the website price as a deposit. When the deposit option is chosen, the remaining 20% balance is invoiced when the project is marked complete and is due on receipt.</p>
+  <h2>2. SEO and digital marketing packages</h2>
+  <p>Monthly packages run for the duration you choose (1, 3 or 6 months). The first month is paid in full when you order. Each following month is invoiced every 30 days and is due on receipt. Ad budgets paid to Google, Meta or TikTok are separate from our management fee unless stated otherwise.</p>
+  <h2>3. Free extras</h2>
+  <p>Every website package includes free M-Pesa integration, free WhatsApp and click-to-call integration, and one month of free Google Ads, set up and run by us.</p>
+  <h2>4. Invoices and reminders</h2>
+  <p>Invoices are sent by email with a secure payment link. Unpaid invoices receive reminders every 2 days.</p>
+  <h2>5. Suspension for unpaid balances</h2>
+  <p><strong>Failure to pay an outstanding invoice will result in your website hosting and email being suspended until the balance is cleared.</strong> Service is restored once payment is confirmed.</p>
+  <h2>6. Domains and ownership</h2>
+  <p>Domains are registered in the client&#39;s name. Ownership of the finished website passes to the client once all invoices for it are paid in full.</p>
+  <h2>7. Contact</h2>
+  <p>Questions about these terms: <a href="mailto:{EMAIL}">{EMAIL}</a> or {PHONE_H}.</p>
+</div></section>""", crumbs=[("terms", "Terms")])
+
+    # ---------- Admin ----------
+    pages["admin"] = page("admin", "Dashboard | Protech Digital", "Staff dashboard.",
+      """<section class="section" style="padding-top:30px"><div class="wrap" id="admin-app">
+  <div class="narrow card" id="login-box" style="max-width:440px">
+    <h1 style="font-size:1.6rem">Staff login</h1>
+    <form id="login-form">
+      <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-green btn-block" type="submit">Log in</button>
+      <p class="form-status err" id="login-status" role="status"></p>
+    </form>
+  </div>
+  <div id="dash" hidden></div>
+</div></section>""", noindex=True, scripts=["js/admin.js?v=3"])
+
+    # ---------- 404 ----------
+    pages["404"] = page("404", "Page not found | Protech Digital", "This page could not be found.",
+      """<section class="section"><div class="narrow result"><div class="big err">?</div><h1>This page isn&#39;t here</h1>
+<p class="lede">The link may be old. Here&#39;s where to go next:</p>
+<p><a class="btn btn-green" href="/order">Order a website</a> <a class="btn btn-outline" href="/">Home page</a></p></div></section>""", noindex=True)
+
+    for path, content in pages.items():
+        f = ROOT / (path + ".html")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        # 404 is served at any depth, so use root-absolute paths there
+        if path == "404":
+            content = content.replace('href="./"', 'href="/"').replace('href="css/', 'href="/css/').replace('src="js/', 'src="/js/') \
+                .replace('href="images/', 'href="/images/').replace('href="favicon', 'href="/favicon')
+            for u, _ in NAV + [("order", ""), ("terms", ""), ("about", ""), ("contact", ""), ("pricing", "")]:
+                content = content.replace(f'href="{u}"', f'href="/{u}"')
+            content = content.replace('href="services/', 'href="/services/')
+        f.write_text(content, encoding="utf-8")
+
+    urls = ["", "services/web-development", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f"  <url><loc>{SITE}/{u}</loc><lastmod>2026-12-01</lastmod><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.6'}</priority></url>\n" for u in urls) + "</urlset>\n"
+    (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
+    print("built", len(pages), "pages")
+
+if __name__ == "__main__":
+    build()

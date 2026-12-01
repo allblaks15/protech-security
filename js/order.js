@@ -1,0 +1,161 @@
+/* Protech Digital order calculator + checkout. Totals are recalculated on the server before payment. */
+(function () {
+  "use strict";
+  var form = document.getElementById("order-form");
+  if (!form) return;
+  var P = null;
+  var params = new URLSearchParams(location.search);
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var kes = function (n) { return "KES " + Number(n).toLocaleString("en-KE"); };
+  var esc = function (s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+
+  function radioCards(container, name, items, period) {
+    container.innerHTML = items.map(function (it, i) {
+      var feats = (it.features || []).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("");
+      var price = it.price ? kes(it.price) + (period ? " / " + period : "") : "Free";
+      return '<label class="opt"><input type="radio" name="' + name + '" value="' + it.id + '"' + (it.popular ? " data-popular" : "") + ">" +
+        '<span class="box"><strong>' + esc(it.label) + (it.popular ? '<span class="tag">Popular</span>' : "") + '</strong><span class="p">' + price + "</span>" +
+        (feats ? "<ul>" + feats + "</ul>" : "") + "</span></label>";
+    }).join("");
+    var pre = params.get(name);
+    var pick = (pre && container.querySelector('input[value="' + CSS.escape(pre) + '"]')) || container.querySelector("input[data-popular]") || container.querySelector("input");
+    if (pick) pick.checked = true;
+  }
+  function monthsSeg(container, code) {
+    container.innerHTML = P.durations.map(function (m, i) {
+      return '<label><input type="radio" name="' + code + 'Months" value="' + m + '"' + (i === 0 ? " checked" : "") + "><span>" + m + " month" + (m > 1 ? "s" : "") + "</span></label>";
+    }).join("");
+    var pre = params.get(code + "Months");
+    var el = pre && container.querySelector('input[value="' + CSS.escape(pre) + '"]');
+    if (el) el.checked = true;
+  }
+
+  function tld(d) { return /\.co\.ke$/.test(d) ? "co.ke" : /\.com$/.test(d) ? "com" : null; }
+  function cleanDomain(d) { return String(d || "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, ""); }
+  function val(name) { var el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ""; }
+  function wants(v) { var el = form.querySelector('input[name="want"][value="' + v + '"]'); return el && el.checked; }
+  function find(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+
+  function selection() {
+    return {
+      website: wants("website"),
+      domain: cleanDomain($("#domain").value),
+      domainOption: $("#own-domain").checked ? "own" : "register",
+      hosting: val("hosting"), design: val("design"),
+      seo: wants("seo") ? val("seo") : "", seoMonths: val("seoMonths"),
+      marketing: wants("marketing") ? val("marketing") : "", marketingMonths: val("marketingMonths")
+    };
+  }
+
+  function calc(sel) {
+    var items = [], web = 0, err = null, first = 0, monthly = 0;
+    if (sel.website) {
+      var hint = $("#domain-hint");
+      var d = sel.domain, t = tld(d);
+      if (!d) { err = "Type the domain name you want."; hint.className = "domain-hint"; }
+      else if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) { err = "That domain doesn't look right."; hint.className = "domain-hint err"; hint.textContent = "Use letters, numbers and dashes, for example mybusiness.co.ke"; }
+      else if (sel.domainOption === "own") { items.push([d + " (your own domain)", 0]); hint.className = "domain-hint ok"; hint.textContent = "Great, we'll connect " + d + " to your new website."; }
+      else if (!t) { err = "We register .co.ke and .com domains."; hint.className = "domain-hint err"; hint.textContent = "We register .co.ke and .com domains. Try " + d.split(".")[0] + ".co.ke or " + d.split(".")[0] + ".com"; }
+      else { var dm = find(P.domains, t); items.push([dm.label + ": " + d, dm.price]); hint.className = "domain-hint ok"; hint.textContent = d + " is " + kes(dm.price) + " a year. We'll confirm it's available before registering."; }
+      var h = find(P.hosting, sel.hosting); if (h && h.price) items.push([h.label + " (1 year)", h.price]);
+      var ds = find(P.design, sel.design); if (ds) items.push([ds.label + " design & build", ds.price]);
+      web = items.reduce(function (s, i) { return s + i[1]; }, 0);
+    }
+    ["seo", "marketing"].forEach(function (code) {
+      if (!sel[code]) return;
+      var pkg = find(P.monthly[code].packages, sel[code]); if (!pkg) return;
+      var m = Number(sel[code + "Months"]) || 1;
+      items.push([pkg.label + ": " + m + " month" + (m > 1 ? "s" : "") + " x " + kes(pkg.price), pkg.price * m]);
+      first += pkg.price; monthly += pkg.price * m;
+    });
+    var total = web + monthly;
+    var deposit = Math.round(web * P.depositPercent / 100);
+    return { items: items, total: total, web: web, first: first, deposit: deposit, err: err };
+  }
+
+  function render() {
+    ["website", "seo", "marketing"].forEach(function (v) { $("#box-" + v).hidden = !wants(v); });
+    var sel = selection(), c = calc(sel);
+    var body = $("#sum-body"), block = $("#pay-block");
+    if (!c.items.length) { body.innerHTML = '<p class="empty">Choose a service to see your total.</p>'; block.hidden = true; return; }
+    var html = "<ul>" + c.items.map(function (i) { return "<li><span>" + esc(i[0]) + "</span><b>" + (i[1] ? kes(i[1]) : "Free") + "</b></li>"; }).join("") + "</ul>";
+    html += '<div class="tot"><span>Total</span><span>' + kes(c.total) + "</span></div>";
+    if (sel.website) html += '<ul class="free"><li>&#10003; FREE M-Pesa integration</li><li>&#10003; FREE WhatsApp &amp; call integration</li><li>&#10003; FREE 1 month Google Ads</li></ul>';
+    if (sel.seo || sel.marketing) html += '<ul class="free"><li>&#10003; Monthly reports included</li></ul>';
+    body.innerHTML = html;
+    block.hidden = false;
+    var opts = $("#pay-opts");
+    opts.hidden = !c.web;
+    var option = c.web ? val("payOption") : "full";
+    $("#dep-txt").textContent = kes(c.deposit + c.first) + " now" + (c.first ? " (80% of website + first month)" : "") + ", 20% when done";
+    $("#full-txt").textContent = kes(c.web + c.first) + " now" + (c.first ? " (website + first month)" : "");
+    var now = option === "deposit" ? c.deposit + c.first : c.web + c.first;
+    var later = [];
+    if (option === "deposit" && c.web) later.push(kes(c.web - c.deposit) + " balance when your website is complete");
+    if (c.total - c.web - c.first > 0) later.push(kes(c.total - c.web - c.first) + " in monthly invoices every 30 days");
+    $("#pay-now").textContent = kes(now);
+    $("#pay-later").textContent = later.length ? "Later: " + later.join("; ") : "";
+    $("#pay-btn").textContent = "Pay " + kes(now) + " securely";
+  }
+
+  function status(type, msg) { var s = $("#order-status"); s.className = "form-status " + type; s.textContent = msg; }
+
+  function fallbackEmail(payload, c) {
+    // If the payment system is not switched on yet, still capture the order by email.
+    var lines = c.items.map(function (i) { return i[0] + ": " + kes(i[1]); }).join("\n");
+    return fetch("https://formsubmit.co/ajax/info@pro-tech.co.ke", {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ _subject: "New online order (payment system offline)", Name: payload.name, email: payload.email, Phone: payload.phone,
+        Business: payload.business, Order: lines, Total: kes(c.total), "Payment option": payload.payOption, Notes: payload.notes, _template: "box" })
+    });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var sel = selection(), c = calc(sel);
+    if (!c.items.length) return status("err", "Choose at least one service.");
+    if (c.err) { status("err", c.err); $("#domain").focus(); return; }
+    var req = ["#name", "#email", "#phone"];
+    for (var i = 0; i < req.length; i++) { var el = $(req[i]); if (!el.checkValidity() || !el.value.trim()) { el.reportValidity(); el.focus(); return; } }
+    var payload = {
+      name: $("#name").value, email: $("#email").value, phone: $("#phone").value, business: $("#business").value, notes: $("#notes").value,
+      website_url: form.querySelector('[name="website_url"]').value,
+      payOption: c.web ? val("payOption") : "full", selection: sel
+    };
+    var btn = $("#pay-btn"); btn.disabled = true; btn.textContent = "Creating your invoice…"; status("", "");
+    fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().then(function (b) { return { code: r.status, body: b }; }); })
+      .then(function (r) {
+        if (r.code === 503) {
+          return fallbackEmail(payload, c).then(function () {
+            status("ok", "Order received! We'll email your invoice and call you shortly on " + payload.phone + ".");
+            btn.textContent = "Order sent";
+          });
+        }
+        if (r.code !== 200) throw new Error(r.body.error || "Something went wrong.");
+        if (typeof window.gtag === "function") window.gtag("event", "begin_checkout", { value: r.body.amount, currency: "KES" });
+        if (r.body.payUrl) { btn.textContent = "Opening secure payment…"; location.href = r.body.payUrl; return; }
+        status("ok", "Order " + r.body.ref + " saved. " + (r.body.warning || ""));
+        btn.textContent = "Order saved";
+      })
+      .catch(function (err) { status("err", err.message + " You can also call or WhatsApp 0725 310 112."); btn.disabled = false; render(); });
+  });
+
+  fetch("/api/pricing").then(function (r) { return r.json(); }).then(function (pricing) {
+    P = pricing;
+    radioCards(form.querySelector('[data-group="hosting"]'), "hosting", P.hosting, "year");
+    radioCards(form.querySelector('[data-group="design"]'), "design", P.design, "");
+    radioCards(form.querySelector('[data-group="seo"]'), "seo", P.monthly.seo.packages, "month");
+    radioCards(form.querySelector('[data-group="marketing"]'), "marketing", P.monthly.marketing.packages, "month");
+    monthsSeg(form.querySelector('[data-months="seo"]'), "seo");
+    monthsSeg(form.querySelector('[data-months="marketing"]'), "marketing");
+    if (params.get("website") || params.get("design") || params.get("hosting")) form.querySelector('input[name="want"][value="website"]').checked = true;
+    if (params.get("seo")) form.querySelector('input[name="want"][value="seo"]').checked = true;
+    if (params.get("marketing")) form.querySelector('input[name="want"][value="marketing"]').checked = true;
+    if (params.get("domain")) $("#domain").value = params.get("domain");
+    form.addEventListener("input", render);
+    form.addEventListener("change", render);
+    render();
+  }).catch(function () { status("err", "Prices didn't load. Please refresh, or call 0725 310 112."); });
+})();
