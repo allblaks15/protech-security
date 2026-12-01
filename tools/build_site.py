@@ -379,7 +379,7 @@ def build():
       f"""<section class="page-hero"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">Digital marketing</li></ol></nav>
   <h1>Digital marketing in Nairobi that brings paying clients</h1>
-  <p class="lede">Your customers spend hours a day on Google, Facebook, Instagram and TikTok. We put your business in front of them with content and ads that get enquiries, and report results every month.</p>
+  <p class="lede">Your customers spend hours a day on Google, Facebook, Instagram and TikTok. Pick your platforms and your goal (conversions, sales, ads setup, more followers, or having us reply to and manage your messages) and we put your business in front of them, with results reported every month.</p>
   <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order?marketing=growth">Choose a marketing package</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
 </div></section>
 <section class="section"><div class="wrap">
@@ -451,6 +451,8 @@ def build():
     </div>
     <div class="step-box" id="box-marketing" hidden><h2><span class="n">{icon("mega")}</span>Digital marketing package</h2>
       <div class="pkg-grid" data-group="marketing"></div>
+      <fieldset class="sub chips-set"><legend class="label">Which platforms? <span id="plat-limit" class="domain-hint"></span></legend><div class="chips" data-chips="marketingPlatforms"></div></fieldset>
+      <fieldset class="sub chips-set"><legend class="label">What do you want to achieve?</legend><div class="chips" data-chips="marketingGoals"></div></fieldset>
       <div class="sub"><span class="label">Project duration</span><div class="seg" data-months="marketing"></div></div>
       <p class="domain-hint">Includes a monthly report. You pay the first month in full now; later months are invoiced every 30 days.</p>
     </div>

@@ -31,6 +31,25 @@
     if (el) el.checked = true;
   }
 
+  function chips(container, name, list) {
+    var pre = (params.get(name) || "").split(",");
+    container.innerHTML = list.map(function (x) {
+      return '<label class="chip"><input type="checkbox" name="' + name + '" value="' + x.id + '"' + (pre.indexOf(x.id) >= 0 ? " checked" : "") + "><span>" + esc(x.label) + "</span></label>";
+    }).join("");
+  }
+  function checked(name) { return $$('input[name="' + name + '"]:checked').map(function (el) { return el.value; }); }
+  function labels(list, ids) { return list.filter(function (x) { return ids.indexOf(x.id) >= 0; }).map(function (x) { return x.label; }); }
+  // Limit platforms to what the chosen marketing package covers
+  function platformLimit() {
+    var pkg = P && find(P.monthly.marketing.packages, val("marketing"));
+    var max = pkg ? pkg.platforms : 0, boxes = $$('input[name="marketingPlatforms"]');
+    var on = boxes.filter(function (b) { return b.checked; });
+    if (on.length > max) { on.slice(max).forEach(function (b) { b.checked = false; }); }
+    var n = Math.min(on.length, max);
+    boxes.forEach(function (b) { b.disabled = !b.checked && n >= max; });
+    var el = $("#plat-limit"); if (el && pkg) el.textContent = "(" + n + " of " + max + " chosen with " + pkg.label + ")";
+  }
+
   function tld(d) { return /\.co\.ke$/.test(d) ? "co.ke" : /\.com$/.test(d) ? "com" : null; }
   function cleanDomain(d) { return String(d || "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, ""); }
   function val(name) { var el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ""; }
@@ -44,7 +63,8 @@
       domainOption: $("#own-domain").checked ? "own" : "register",
       hosting: val("hosting"), design: val("design"),
       seo: wants("seo") ? val("seo") : "", seoMonths: val("seoMonths"),
-      marketing: wants("marketing") ? val("marketing") : "", marketingMonths: val("marketingMonths")
+      marketing: wants("marketing") ? val("marketing") : "", marketingMonths: val("marketingMonths"),
+      marketingPlatforms: checked("marketingPlatforms"), marketingGoals: checked("marketingGoals")
     };
   }
 
@@ -66,7 +86,14 @@
       if (!sel[code]) return;
       var pkg = find(P.monthly[code].packages, sel[code]); if (!pkg) return;
       var m = Number(sel[code + "Months"]) || 1;
-      items.push([pkg.label + ": " + m + " month" + (m > 1 ? "s" : "") + " x " + kes(pkg.price), pkg.price * m]);
+      var extra = "";
+      if (code === "marketing") {
+        var pl = labels(P.monthly.marketing.platforms, sel.marketingPlatforms), gl = labels(P.monthly.marketing.goals, sel.marketingGoals);
+        if (!pl.length) err = err || "Choose at least one platform for digital marketing.";
+        else if (!gl.length) err = err || "Choose at least one digital marketing goal.";
+        extra = (pl.length ? " · " + pl.join(", ") : "") + (gl.length ? " · Goals: " + gl.join(", ") : "");
+      }
+      items.push([pkg.label + ": " + m + " month" + (m > 1 ? "s" : "") + " x " + kes(pkg.price) + extra, pkg.price * m]);
       first += pkg.price; monthly += pkg.price * m;
     });
     var total = web + monthly;
@@ -75,6 +102,7 @@
   }
 
   function render() {
+    platformLimit();
     ["website", "seo", "marketing"].forEach(function (v) { $("#box-" + v).hidden = !wants(v); });
     var sel = selection(), c = calc(sel);
     var body = $("#sum-body"), block = $("#pay-block");
@@ -115,7 +143,7 @@
     e.preventDefault();
     var sel = selection(), c = calc(sel);
     if (!c.items.length) return status("err", "Choose at least one service.");
-    if (c.err) { status("err", c.err); $("#domain").focus(); return; }
+    if (c.err) { status("err", c.err); if (/domain/i.test(c.err)) $("#domain").focus(); return; }
     var req = ["#name", "#email", "#phone"];
     for (var i = 0; i < req.length; i++) { var el = $(req[i]); if (!el.checkValidity() || !el.value.trim()) { el.reportValidity(); el.focus(); return; } }
     var payload = {
@@ -150,6 +178,8 @@
     radioCards(form.querySelector('[data-group="marketing"]'), "marketing", P.monthly.marketing.packages, "month");
     monthsSeg(form.querySelector('[data-months="seo"]'), "seo");
     monthsSeg(form.querySelector('[data-months="marketing"]'), "marketing");
+    chips(form.querySelector('[data-chips="marketingPlatforms"]'), "marketingPlatforms", P.monthly.marketing.platforms);
+    chips(form.querySelector('[data-chips="marketingGoals"]'), "marketingGoals", P.monthly.marketing.goals);
     if (params.get("website") || params.get("design") || params.get("hosting")) form.querySelector('input[name="want"][value="website"]').checked = true;
     if (params.get("seo")) form.querySelector('input[name="want"][value="seo"]').checked = true;
     if (params.get("marketing")) form.querySelector('input[name="want"][value="marketing"]').checked = true;

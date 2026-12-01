@@ -322,3 +322,13 @@ textarea { min-height: 110px; resize: vertical; }
 .summary .opt .box { border-color: rgba(255,255,255,.18); }
 .summary .opt input:checked + .box { border-color: var(--green); background: rgba(34,197,94,.12) !important; box-shadow: none; }
 .summary .opt .box span { display: block; font-size: .88rem; color: #c3cfe4; }
+.chips-set { border: 0; padding: 0; margin: 20px 0 0; }
+.chips-set legend { margin-bottom: 10px; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; }
+.chip span { display: inline-block; padding: 9px 16px; border: 2px solid var(--line); border-radius: 999px; font-weight: 600; cursor: pointer; color: var(--ink); }
+.chip input:checked + span { border-color: var(--green); background: #f0fdf4; color: var(--green-d); }
+.chip input:checked + span::before { content: "\2713  "; }
+.chip input:disabled + span { opacity: .4; cursor: not-allowed; }
+.chip input:focus-visible + span { outline: 3px solid var(--green); outline-offset: 2px; }
