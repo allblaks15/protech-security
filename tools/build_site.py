@@ -3,7 +3,8 @@
 Run from the project root:  python tools/build_site.py
 Prices come from lib/pricing.js (the same file the checkout uses), so they never drift apart.
 """
-import json, subprocess, html, pathlib
+import json, subprocess, html, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://pro-tech.co.ke"
@@ -97,7 +98,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
-<link rel="stylesheet" href="{pre}css/style.css?v=3">
+<link rel="stylesheet" href="{pre}css/style.css?v=4">
 {ld_html}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -130,6 +131,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
       <li><a href="{pre}about">About us</a></li>
       <li><a href="{pre}contact">Contact</a></li>
       <li><a href="{pre}order">Order online</a></li>
+      <li><a href="{pre}blog">Blog &amp; guides</a></li>
       <li><a href="{pre}terms">Terms &amp; payment policy</a></li>
     </ul></div>
     <div><h2>Where we work</h2><ul>
@@ -276,6 +278,17 @@ def build():
     <div class="card"><span class="ico">{icon("shield")}</span><h3>Fair payment terms</h3><p>Pay 80% to start and 20% only when your website is done.</p></div>
     <div class="card"><span class="ico">{icon("report")}</span><h3>Monthly reports</h3><p>SEO and marketing clients get a clear report every month.</p></div>
   </div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Free guides</span><h2>Website design in Kenya: guides before you buy</h2></div>
+  <ul class="guide-links">
+    <li><a href="{{pre}}blog/how-much-does-a-website-cost-in-kenya">How much does a website cost in Kenya?</a></li>
+    <li><a href="{{pre}}blog/best-web-designers-in-kenya">Best web designers in Kenya: 8 signs</a></li>
+    <li><a href="{{pre}}blog/website-designers-in-nairobi">Website designers in Nairobi</a></li>
+    <li><a href="{{pre}}blog/website-design-prices-in-kenya">Website design prices in Kenya</a></li>
+    <li><a href="{{pre}}blog/ecommerce-website-developers-in-kenya">Ecommerce website developers in Kenya</a></li>
+    <li><a href="{{pre}}blog">All guides &rarr;</a></li>
+  </ul>
 </div></section>
 <section class="section"><div class="narrow">
   <div class="section-head"><span class="eyebrow">Questions</span><h2>Frequently asked questions</h2></div>
@@ -588,8 +601,74 @@ def build():
 <p class="lede">The link may be old. Here&#39;s where to go next:</p>
 <p><a class="btn btn-green" href="/order">Order a website</a> <a class="btn btn-outline" href="/">Home page</a></p></div></section>""", noindex=True)
 
+    # ---------- Blog ----------
+    from blog_posts import POSTS, DATE
+    prices = {
+      "basic": kes(PRICING["design"][0]["price"]), "business": kes(PRICING["design"][1]["price"]), "shop": kes(PRICING["design"][2]["price"]),
+      "host": kes(PRICING["hosting"][0]["price"]), "hostbiz": kes(PRICING["hosting"][1]["price"]), "hostpro": kes(PRICING["hosting"][2]["price"]),
+      "coke": kes(PRICING["domains"][0]["price"]), "com": kes(PRICING["domains"][1]["price"]),
+      "seo": kes(PRICING["monthly"]["seo"]["packages"][0]["price"]), "mkt": kes(PRICING["monthly"]["marketing"]["packages"][0]["price"]),
+    }
+    POST_CTA = """<aside class="post-cta"><strong>Get a website that brings you paying clients</strong>
+  <p>Free M-Pesa integration, free WhatsApp &amp; call buttons and 1 free month of Google Ads with every website. Pay 80% now, 20% when it&#39;s done.</p>
+  <a class="btn btn-green" href="{pre}order">Order your website online &rarr;</a></aside>"""
+    by_slug = {x["slug"]: x for x in POSTS}
+    def fill(t):
+        t = t.replace("[[CTA]]", POST_CTA)
+        for k, v in prices.items():
+            t = t.replace(f"[[{k}]]", v)
+        return t
+    cap = lambda t: t[0].upper() + t[1:]
+    def post_card(x):
+        return f"""<article class="card post-card"><span class="eyebrow">Guide</span><h3><a href="{{pre}}blog/{x['slug']}">{esc(cap(x['h1']))}</a></h3><p>{esc(x['desc'])}</p><a class="more" href="{{pre}}blog/{x['slug']}">Read the guide &rarr;</a></article>"""
+    for x in POSTS:
+        url = f"{SITE}/blog/{x['slug']}"
+        faq = [(q, fill(a)) for q, a in x["faq"]]
+        rel = "".join(post_card(by_slug[r]) for r in x["related"])
+        words = len(x["body"].split())
+        article = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": x["title"], "description": x["desc"],
+                   "keywords": x["keyword"], "datePublished": DATE, "dateModified": DATE, "inLanguage": "en-KE",
+                   "mainEntityOfPage": url, "url": url, "image": SITE + "/images/share-logo.jpg",
+                   "author": {"@id": SITE + "/#organization"}, "publisher": {"@id": SITE + "/#organization"}}
+        pages["blog/" + x["slug"]] = page("blog/" + x["slug"], x["title"] + " | Protech Digital", x["desc"],
+          f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li><a href="{{pre}}blog">Blog</a></li><li aria-current="page">{esc(cap(x['keyword']))}</li></ol></nav>
+  <h1>{esc(cap(x['h1']))}</h1>
+  <p class="lede">{esc(x['lede'])}</p>
+  <p class="post-meta">By Protech Digital &middot; <time datetime="{DATE}">1 December 2026</time> &middot; {max(3, round(words / 200))} min read</p>
+  <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Order your website</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
+</div></section>
+<section class="section"><div class="wrap"><article class="prose post">
+{fill(x['body'])}
+<h2>Frequently asked questions</h2>
+{faq_block(faq)}
+</article></div></section>
+<section class="section soft"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Keep reading</span><h2>Related guides</h2></div>
+  <div class="grid g3">{rel}</div>
+</div></section>
+{cta_band()}""",
+          depth=1, og_type="article", crumbs=[("blog", "Blog"), ("blog/" + x["slug"], cap(x["keyword"]))],
+          schema=[article, faq_schema(faq)])
+
+    pages["blog"] = page("blog",
+      "Web Design Blog Kenya: Website Prices, Tips & Guides | Protech Digital",
+      "Guides for Kenyan businesses: website design prices in Kenya, choosing web designers in Nairobi, e-commerce, SEO and getting more clients online.",
+      f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">Blog</li></ol></nav>
+  <h1>Website design guides for Kenyan businesses</h1>
+  <p class="lede">Honest advice on website design in Kenya: what it costs, how to choose web designers, and how to turn your website into a source of paying clients.</p>
+  <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Order your website</a></div>
+</div></section>
+<section class="section"><div class="wrap"><div class="grid g3">{"".join(post_card(x) for x in POSTS)}</div></div></section>
+{cta_band()}""",
+      crumbs=[("blog", "Blog")],
+      schema=[{"@context": "https://schema.org", "@type": "Blog", "name": "Protech Digital Blog", "url": SITE + "/blog",
+               "publisher": {"@id": SITE + "/#organization"},
+               "blogPost": [{"@type": "BlogPosting", "headline": x["title"], "url": f"{SITE}/blog/{x['slug']}", "datePublished": DATE} for x in POSTS]}])
+
     for path, content in pages.items():
-        f = ROOT / (path + ".html")
+        f = ROOT / ("blog/index.html" if path == "blog" else path + ".html")
         f.parent.mkdir(parents=True, exist_ok=True)
         # 404 is served at any depth, so use root-absolute paths there
         if path == "404":
@@ -600,10 +679,10 @@ def build():
             content = content.replace('href="services/', 'href="/services/')
         f.write_text(content, encoding="utf-8")
 
-    urls = ["", "services/web-development", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"]
+    urls = ["", "services/web-development", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"] + ["blog"] + ["blog/" + x["slug"] for x in POSTS]
     home_img = f"<image:image><image:loc>{SITE}/images/share-logo.jpg</image:loc><image:title>Website designers in Kenya | Protech Digital</image:title><image:caption>Protech Digital, website designers in Kenya: web design, SEO and digital marketing in Nairobi</image:caption></image:image>"
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(
-        f"  <url><loc>{SITE}/{u}</loc><lastmod>2026-12-01</lastmod><changefreq>{'weekly' if not u else 'monthly'}</changefreq><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.6'}</priority>{home_img if not u else ''}</url>\n" for u in urls) + "</urlset>\n"
+        f"  <url><loc>{SITE}/{u}</loc><lastmod>2026-12-01</lastmod><changefreq>{'weekly' if not u else 'monthly'}</changefreq><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.8' if u.startswith('blog') else '0.6'}</priority>{home_img if not u else ''}</url>\n" for u in urls) + "</urlset>\n"
     (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
     print("built", len(pages), "pages")
 
