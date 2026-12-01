@@ -38,6 +38,15 @@ ICON = {
 }
 def icon(name, sw="2"):
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[name]}</svg>'
+from PIL import Image as _Img
+PHOTO_DIR = ROOT / "images" / "photos"
+def photo(name, alt, cls="", eager=False, sizes="(max-width: 900px) 100vw, 50vw"):
+    """Responsive <img> for images/photos/<name>.webp (1200px) and <name>-640.webp."""
+    w, h = _Img.open(PHOTO_DIR / f"{name}.webp").size
+    load = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img class="{cls}" src="{{pre}}images/photos/{name}.webp" '
+            f'srcset="{{pre}}images/photos/{name}-640.webp 640w, {{pre}}images/photos/{name}.webp {w}w" sizes="{sizes}" '
+            f'width="{w}" height="{h}" alt="{esc(alt)}" {load} decoding="async">')
 WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'
 MARK = '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0a1630"/><path d="M13 29V11h8.5a6 6 0 010 12H17" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28.5" cy="29" r="2.6" fill="#22c55e"/></svg>'
 
@@ -98,7 +107,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
-<link rel="stylesheet" href="{pre}css/style.css?v=4">
+<link rel="stylesheet" href="{pre}css/style.css?v=5">
 {ld_html}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -245,12 +254,26 @@ def build():
     <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Get my website now</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
     <ul class="ticks"><li>FREE M-Pesa integration</li><li>FREE WhatsApp &amp; call buttons</li><li>FREE 1 month Google Ads</li><li>Pay 80% now, 20% on completion</li></ul>
   </div>
-  {SERP}
+  <div class="hero-visual hero-photo">
+    {photo("website-designer-kenya-laptop", "Kenyan business owner working on her new website on a laptop", eager=True)}
+    <div class="float-chip chip-a"><span class="ic">&#128176;</span><span>New M-Pesa payment<small>KES 4,500 received</small></span></div>
+    <div class="float-chip chip-b"><span class="ic">&#128172;</span><span>New WhatsApp lead<small>&ldquo;Do you deliver today?&rdquo;</small></span></div>
+  </div>
 </div></section>
 <div class="alert-band"><div class="wrap">&#9888;&#65039; Right now, someone in Nairobi is searching for what you sell, and buying from whoever shows up first. <a href="{{pre}}order">Make sure it&#39;s you &rarr;</a></div></div>
 <section class="section"><div class="wrap">
   <div class="section-head center"><span class="eyebrow">Free with every website</span><h2>Everything you need to start getting paid online</h2><p>Every website package includes these at no extra cost.</p></div>
   {FREEBIES}
+  <div class="split" style="margin-top:56px">
+    <div class="ph">{photo("customer-paying-online-phone", "Smiling customer paying for an order on his phone")}</div>
+    <div>
+      <span class="eyebrow">Get paid while you sleep</span>
+      <h2>Your customers are ready to pay. Make it easy for them.</h2>
+      <p>Kenyans pay with their phones. With M-Pesa on your website and a WhatsApp button on every page, a customer can find you on Google, ask a question and pay you in minutes, even at midnight.</p>
+      <ul class="ticks"><li>M-Pesa checkout on your website</li><li>One-tap WhatsApp chat and calls</li><li>Order alerts straight to your phone</li></ul>
+      <p><a class="btn btn-green btn-lg" href="{{pre}}order">Get my website now</a></p>
+    </div>
+  </div>
 </div></section>
 <section class="section soft"><div class="wrap">
   <div class="section-head center"><span class="eyebrow">The cost of waiting</span><h2>No website means no new paying clients</h2><p>Kenyan customers search, compare and pay on their phones. If they can&#39;t find you online, they can&#39;t buy from you.</p></div>
@@ -271,7 +294,15 @@ def build():
   <p style="text-align:center;margin-top:24px"><a href="{{pre}}pricing">See hosting, domain, SEO and marketing prices &rarr;</a></p>
 </div></section>
 <section class="section soft"><div class="wrap">
-  <div class="section-head"><span class="eyebrow">Why Protech Digital</span><h2>A web development company that cares about your sales</h2></div>
+  <div class="split rev" style="margin-bottom:40px">
+    <div class="ph">{photo("web-design-team-nairobi-meeting", "Protech Digital web design team planning a client website in Nairobi")}</div>
+    <div>
+      <span class="eyebrow">Why Protech Digital</span>
+      <h2>A web development company that cares about your sales</h2>
+      <p>Real people, here in Nairobi, who pick up the phone. We sit down with your business, learn who your customers are and build a website that makes them call, chat and pay. Then we stay with you to keep it climbing on Google.</p>
+      <p><a class="btn btn-ink" href="{{pre}}about">Meet the team</a> <a class="btn btn-outline" href="{WA}" target="_blank" rel="noopener">Talk to us on WhatsApp</a></p>
+    </div>
+  </div>
   <div class="grid g4">
     <div class="card"><span class="ico">{icon("search")}</span><h3>Built to rank</h3><p>SEO is built into every site so Google can find you and show you to buyers.</p></div>
     <div class="card"><span class="ico">{icon("money")}</span><h3>Built to sell</h3><p>M-Pesa, WhatsApp and call buttons turn visitors into paying customers.</p></div>
@@ -325,7 +356,9 @@ def build():
   <div class="section-head"><span class="eyebrow">Hosting</span><h2>Fast, secure web hosting in Kenya</h2><p>Every hosting plan includes free SSL, daily backups and business email at your own domain.</p></div>
   <div class="grid g3">{price_cards(PRICING['hosting'], 'per year', 'hosting', 'Choose')}</div>
 </div></section>
-<section class="section soft"><div class="wrap prose">
+<section class="section soft"><div class="wrap split">
+  <div class="ph">{photo("web-developers-kenya-coding", "Web developers in Kenya building and testing a business website")}</div>
+  <div class="prose">
   <h2>What you get from our web development team</h2>
   <ul class="ticks">
     <li>A custom design that matches your brand, not a copy-paste template</li>
@@ -338,6 +371,7 @@ def build():
   </ul>
   <h2>Websites for every Kenyan business</h2>
   <p>Shops, salons, restaurants, schools, clinics, law firms, real estate agents, contractors, churches, NGOs and online sellers: if your customers use a phone, you need a website that sells for you.</p>
+  </div>
 </div></section>
 <section class="section"><div class="narrow"><h2>Web development FAQs</h2>{faq_block(web_faq)}</div></section>
 {cta_band("Stop losing customers to businesses that are online", "Order your website now and pay just 80% to get started.")}""",
@@ -366,7 +400,10 @@ def build():
   <div class="grid g3">{price_cards(seo, 'per month', 'seo', 'Choose')}</div>
 </div></section>
 <section class="section soft"><div class="wrap">
-  <div class="section-head"><h2>What our SEO service includes</h2></div>
+  <div class="split" style="margin-bottom:36px">
+    <div class="ph">{photo("seo-code-screen-nairobi", "Technical SEO work on a website in Nairobi, Kenya")}</div>
+    <div><span class="eyebrow">Real work, every month</span><h2>What our SEO service includes</h2><p>No magic tricks. Our team fixes your site, publishes useful content and earns quality backlinks every month, then shows you exactly what moved in your monthly report.</p></div>
+  </div>
   <div class="grid g4">
     <div class="card"><span class="ico">{icon("search")}</span><h3>Keyword research</h3><p>We find the searches your buyers make in Nairobi and across Kenya.</p></div>
     <div class="card"><span class="ico">{icon("code")}</span><h3>On-page &amp; technical SEO</h3><p>Titles, speed, mobile, structure and schema fixed so Google loves your site.</p></div>
@@ -401,6 +438,10 @@ def build():
   <div class="grid g3">{price_cards(mk, 'per month', 'marketing', 'Choose')}</div>
 </div></section>
 <section class="section soft"><div class="wrap">
+  <div class="split" style="margin-bottom:36px">
+    <div class="ph">{photo("digital-marketing-team-laptop", "Digital marketing team in Nairobi reviewing an ad campaign")}</div>
+    <div><span class="eyebrow">What we do for you</span><h2>A marketing team on your side</h2><p>We plan your campaigns, design your posts and adverts, reply to your messages if you want us to, and report back every month on the enquiries and sales they brought in.</p></div>
+  </div>
   <div class="grid g4">
     <div class="card"><span class="ico">{icon("ads")}</span><h3>Google Ads</h3><p>Show up at the top of Google the moment someone searches for you.</p></div>
     <div class="card"><span class="ico">{icon("mega")}</span><h3>Social media marketing</h3><p>Designed posts, reels and stories that build trust and bring messages.</p></div>
@@ -515,7 +556,9 @@ def build():
   <h1>We help Kenyan businesses get found online and get paid</h1>
   <p class="lede">Protech Digital is a web development, SEO and digital marketing company in Nairobi. We build websites that don&#39;t just look good: they bring in customers.</p>
 </div></section>
-<section class="section"><div class="wrap prose">
+<section class="section"><div class="wrap split">
+  <div class="ph">{photo("web-design-team-nairobi-meeting", "The Protech Digital team meeting about a client project in Nairobi")}</div>
+  <div class="prose">
   <h2>Why we exist</h2>
   <p>Kenyan customers now search, compare and pay on their phones. Too many good businesses lose those customers simply because they can&#39;t be found online, or because their website doesn&#39;t make it easy to call, chat or pay. We fix that.</p>
   <h2>How we work</h2>
@@ -527,6 +570,11 @@ def build():
     <li>Monthly reports on every SEO and marketing package</li>
   </ul>
   <p><a class="btn btn-green btn-lg" href="{{pre}}order">Start your order</a></p>
+  </div>
+</div></section>
+<section class="section soft"><div class="wrap split rev">
+  <div class="ph">{photo("web-developers-kenya-coding", "Kenyan web developers coding a client website")}</div>
+  <div class="prose"><h2>Built by people who know Kenyan business</h2><p>We know how your customers search, chat and pay, because we are building for the same market every day. That is why every website we build comes with M-Pesa, WhatsApp and click-to-call ready from day one.</p></div>
 </div></section>
 {cta_band()}""", nav="about", crumbs=[("about", "About")])
 
@@ -540,6 +588,7 @@ def build():
 </div></section>
 <section class="section"><div class="wrap grid g2">
   <div>
+    <div class="ph ph-contact" style="margin-bottom:18px">{photo("happy-client-nairobi", "Smiling Nairobi business owner, a happy Protech Digital client", sizes="(max-width: 900px) 100vw, 40vw")}</div>
     <div class="card" style="margin-bottom:18px"><h3>{icon("phone")} Call</h3><p><a href="tel:{PHONE}">{PHONE_H}</a><br>Monday to Saturday, 8am to 7pm</p></div>
     <div class="card" style="margin-bottom:18px"><h3>WhatsApp</h3><p><a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_SVG}Chat on WhatsApp</a></p></div>
     <div class="card"><h3>Email</h3><p><a href="mailto:{EMAIL}">{EMAIL}</a><br>Nairobi, Kenya</p></div>
@@ -613,6 +662,19 @@ def build():
   <p>Free M-Pesa integration, free WhatsApp &amp; call buttons and 1 free month of Google Ads with every website. Pay 80% now, 20% when it&#39;s done.</p>
   <a class="btn btn-green" href="{pre}order">Order your website online &rarr;</a></aside>"""
     by_slug = {x["slug"]: x for x in POSTS}
+    POST_PHOTO = {
+      "web-designers-in-kenya": ("website-designer-kenya-laptop", "Web designer in Kenya working on a client website"),
+      "best-web-designers-in-kenya": ("web-design-team-nairobi-meeting", "One of the best web design teams in Kenya planning a website"),
+      "website-designers-in-nairobi": ("web-design-team-nairobi-meeting", "Website designers in Nairobi meeting with a client"),
+      "website-design-in-nairobi": ("website-designer-kenya-laptop", "Website design in Nairobi: a business owner reviewing her new site"),
+      "website-design-company-in-kenya": ("marketing-team-planning", "Website design company in Kenya planning a project"),
+      "website-design-in-kenya": ("digital-marketing-team-laptop", "Team discussing website design in Kenya on a laptop"),
+      "web-developers-in-kenya": ("web-developers-kenya-coding", "Web developers in Kenya coding a website"),
+      "how-much-does-a-website-cost-in-kenya": ("customer-paying-online-phone", "Man paying for a website online with his phone"),
+      "website-design-prices-in-kenya": ("customer-paying-online-phone", "Comparing website design prices in Kenya on a phone"),
+      "ecommerce-website-developers-in-kenya": ("seo-code-screen-nairobi", "Ecommerce website code on a developer screen in Nairobi"),
+      "e-commerce-companies-in-kenya": ("happy-client-nairobi", "Kenyan online shop owner smiling"),
+    }
     def fill(t):
         t = t.replace("[[CTA]]", POST_CTA)
         for k, v in prices.items():
@@ -620,7 +682,8 @@ def build():
         return t
     cap = lambda t: t[0].upper() + t[1:]
     def post_card(x):
-        return f"""<article class="card post-card"><span class="eyebrow">Guide</span><h3><a href="{{pre}}blog/{x['slug']}">{esc(cap(x['h1']))}</a></h3><p>{esc(x['desc'])}</p><a class="more" href="{{pre}}blog/{x['slug']}">Read the guide &rarr;</a></article>"""
+        ph, alt = POST_PHOTO[x["slug"]]
+        return f"""<article class="card post-card"><a class="post-thumb" href="{{pre}}blog/{x['slug']}" tabindex="-1" aria-hidden="true">{photo(ph, alt, sizes="(max-width: 900px) 100vw, 33vw")}</a><span class="eyebrow">Guide</span><h3><a href="{{pre}}blog/{x['slug']}">{esc(cap(x['h1']))}</a></h3><p>{esc(x['desc'])}</p><a class="more" href="{{pre}}blog/{x['slug']}">Read the guide &rarr;</a></article>"""
     for x in POSTS:
         url = f"{SITE}/blog/{x['slug']}"
         faq = [(q, fill(a)) for q, a in x["faq"]]
@@ -628,7 +691,7 @@ def build():
         words = len(x["body"].split())
         article = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": x["title"], "description": x["desc"],
                    "keywords": x["keyword"], "datePublished": DATE, "dateModified": DATE, "inLanguage": "en-KE",
-                   "mainEntityOfPage": url, "url": url, "image": SITE + "/images/share-logo.jpg",
+                   "mainEntityOfPage": url, "url": url, "image": f"{SITE}/images/photos/{POST_PHOTO[x['slug']][0]}.webp",
                    "author": {"@id": SITE + "/#organization"}, "publisher": {"@id": SITE + "/#organization"}}
         pages["blog/" + x["slug"]] = page("blog/" + x["slug"], x["title"] + " | Protech Digital", x["desc"],
           f"""<section class="page-hero"><div class="wrap">
@@ -639,6 +702,7 @@ def build():
   <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Order your website</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
 </div></section>
 <section class="section"><div class="wrap"><article class="prose post">
+<figure class="post-hero">{photo(POST_PHOTO[x['slug']][0], POST_PHOTO[x['slug']][1], eager=True, sizes="(max-width: 820px) 100vw, 760px")}</figure>
 {fill(x['body'])}
 <h2>Frequently asked questions</h2>
 {faq_block(faq)}
