@@ -44,9 +44,9 @@ NAV = [("services/web-development", "Web Development"), ("services/seo", "SEO"),
 
 ORG = {
  "@context": "https://schema.org", "@type": "ProfessionalService", "@id": SITE + "/#organization",
- "name": BRAND, "alternateName": "Protech Digital Kenya", "url": SITE + "/", "logo": SITE + "/images/icon-512.png",
+ "name": BRAND, "alternateName": ["Protech Digital Kenya", "Protech Digital website designers in Kenya"], "url": SITE + "/", "logo": SITE + "/images/icon-512.png",
  "image": SITE + "/images/share-logo.jpg", "email": EMAIL, "telephone": PHONE, "priceRange": "KES",
- "description": "Web development, SEO and digital marketing company in Nairobi, Kenya. Websites with free M-Pesa, WhatsApp and call integration and one month of free Google Ads.",
+ "description": "Website designers in Kenya: web development, SEO and digital marketing company in Nairobi. Websites with free M-Pesa, WhatsApp and call integration and one month of free Google Ads.",
  "address": {"@type": "PostalAddress", "addressLocality": "Nairobi", "addressCountry": "KE"},
  "areaServed": {"@type": "Country", "name": "Kenya"},
  "openingHoursSpecification": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "08:00", "closes": "19:00"},
@@ -220,6 +220,7 @@ def svc_cards():
 </div>"""
 
 HOME_FAQ = [
+ ("Who are the best website designers in Kenya?", "Protech Digital is a team of website designers in Kenya, based in Nairobi. We design fast, mobile-friendly websites that rank on Google, with free M-Pesa, WhatsApp and call integration, and you can order and pay online."),
  ("How much does a website cost in Kenya?", f"Our business websites start at {kes(PRICING['design'][0]['price'])} for design and build, plus your domain (from {kes(PRICING['domains'][0]['price'])} a year) and hosting (from {kes(PRICING['hosting'][0]['price'])} a year). The order page shows your exact total before you pay."),
  ("Can I pay in instalments?", "Yes. You can pay the full amount, or pay 80% of the website cost to start and the remaining 20% when your website is complete. SEO and marketing packages are paid one month at a time, with the first month paid when you order."),
  ("Does my website come with M-Pesa?", "Yes. Every website package includes free M-Pesa integration, free WhatsApp and click-to-call buttons, and one free month of Google Ads to get your first paying clients."),
@@ -232,13 +233,13 @@ def build():
     pages = {}
     # ---------- Home ----------
     pages["index"] = page("index",
-      "Web Development & SEO Company in Nairobi, Kenya | Protech Digital",
-      "Web design, SEO and digital marketing company in Nairobi. Websites with free M-Pesa, WhatsApp and call integration plus 1 free month of Google Ads. Order online.",
+      "Website Designers in Kenya | Web Design & SEO Nairobi | Protech Digital",
+      "Professional website designers in Kenya. We build websites that rank on Google, with free M-Pesa, WhatsApp & call integration and 1 month of Google Ads.",
       f"""<section class="hero"><div class="wrap hero-grid">
   <div>
-    <span class="pill"><span class="dot"></span> Web development, SEO &amp; digital marketing in Nairobi</span>
-    <h1>Your customers are on Google. <em>Are you?</em></h1>
-    <p class="lede">Every day without a website, customers find your competitors instead of you. Protech Digital builds websites that rank on Google and bring you paying clients. Everything is going digital, so don&#39;t be left behind.</p>
+    <span class="pill"><span class="dot"></span> Web design, SEO &amp; digital marketing in Nairobi</span>
+    <h1><span class="h1-kw">Website designers in Kenya</span> Your customers are on Google. <em>Are you?</em></h1>
+    <p class="lede">Every day without a website, customers find your competitors instead of you. As website designers in Kenya, Protech Digital builds websites that rank on Google and bring you paying clients. Everything is going digital, so don&#39;t be left behind.</p>
     <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Get my website now</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
     <ul class="ticks"><li>FREE M-Pesa integration</li><li>FREE WhatsApp &amp; call buttons</li><li>FREE 1 month Google Ads</li><li>Pay 80% now, 20% on completion</li></ul>
   </div>
@@ -254,7 +255,7 @@ def build():
   {PAIN}
 </div></section>
 <section class="section"><div class="wrap">
-  <div class="section-head"><span class="eyebrow">Our services</span><h2>Web development, SEO and digital marketing in Nairobi</h2><p>One team to build your website, get it ranking on Google and fill it with customers.</p></div>
+  <div class="section-head"><span class="eyebrow">Our services</span><h2>Website designers in Kenya: web development, SEO and digital marketing</h2><p>One team to build your website, get it ranking on Google and fill it with customers.</p></div>
   {svc_cards()}
 </div></section>
 <section class="section dark"><div class="wrap">
@@ -600,8 +601,9 @@ def build():
         f.write_text(content, encoding="utf-8")
 
     urls = ["", "services/web-development", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"]
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"  <url><loc>{SITE}/{u}</loc><lastmod>2026-12-01</lastmod><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.6'}</priority></url>\n" for u in urls) + "</urlset>\n"
+    home_img = f"<image:image><image:loc>{SITE}/images/share-logo.jpg</image:loc><image:title>Website designers in Kenya | Protech Digital</image:title><image:caption>Protech Digital, website designers in Kenya: web design, SEO and digital marketing in Nairobi</image:caption></image:image>"
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(
+        f"  <url><loc>{SITE}/{u}</loc><lastmod>2026-12-01</lastmod><changefreq>{'weekly' if not u else 'monthly'}</changefreq><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.6'}</priority>{home_img if not u else ''}</url>\n" for u in urls) + "</urlset>\n"
     (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
     print("built", len(pages), "pages")
 
