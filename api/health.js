@@ -10,7 +10,8 @@ export default async function handler(req, res) {
   const out = {
     database_keys: Boolean(env("SUPABASE_URL") && serviceKey()),
     paystack_key: Boolean(env("PAYSTACK_SECRET_KEY")),
-    email_key: Boolean(env("RESEND_API_KEY")),
+    email_key: Boolean(env("SMTP_HOST") || env("RESEND_API_KEY")),
+    email_via: env("SMTP_HOST") ? "smtp" : env("RESEND_API_KEY") ? "resend" : "none",
     cron_secret: Boolean(env("CRON_SECRET"))
   };
   if (out.database_keys) {

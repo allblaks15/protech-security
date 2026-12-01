@@ -17,6 +17,8 @@ Already set in Vercel (Project > Settings > Environment Variables):
 1. Create an account at resend.com, add the domain `pro-tech.co.ke` and add the DNS records it shows.
 2. Create an API key and add it to Vercel as `RESEND_API_KEY`.
 
+Or use your own mailbox instead of Resend: add `SMTP_HOST`, `SMTP_PORT` (465 or 587), `SMTP_USER` (info@pro-tech.co.ke) and `SMTP_PASS` to Vercel. SMTP is used whenever `SMTP_HOST` is set.
+
 ## 3. Paystack
 Settings > API Keys & Webhooks > Live Webhook URL: `https://pro-tech.co.ke/api/paystack-webhook`
 
