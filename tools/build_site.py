@@ -52,7 +52,7 @@ def photo(name, alt, cls="", eager=False, sizes="(max-width: 900px) 100vw, 50vw"
 WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'
 MARK = '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0a1630"/><path d="M13 29V11h8.5a6 6 0 010 12H17" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28.5" cy="29" r="2.6" fill="#22c55e"/></svg>'
 
-NAV = [("services/web-development", "Web Development"), ("services/seo", "SEO"), ("services/digital-marketing", "Digital Marketing"), ("pricing", "Pricing"), ("about", "About"), ("contact", "Contact")]
+NAV = [("services/website-design-company-kenya", "Web Development"), ("services/seo", "SEO"), ("services/digital-marketing", "Digital Marketing"), ("pricing", "Pricing"), ("about", "About"), ("contact", "Contact")]
 
 ORG = {
  "@context": "https://schema.org", "@type": "ProfessionalService", "@id": SITE + "/#organization",
@@ -133,7 +133,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
       <p><a href="tel:{PHONE}">{PHONE_H}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
     </div>
     <div><h2>Services</h2><ul>
-      <li><a href="{pre}services/web-development">Website design &amp; development</a></li>
+      <li><a href="{pre}services/website-design-company-kenya">Website design &amp; development</a></li>
       <li><a href="{pre}services/seo">SEO services</a></li>
       <li><a href="{pre}services/digital-marketing">Digital marketing</a></li>
       <li><a href="{pre}pricing">Hosting &amp; domains</a></li>
@@ -227,7 +227,7 @@ STEPS = """<ol class="steps">
 
 def svc_cards():
     return f"""<div class="grid g3">
-  <article class="card"><span class="ico">{icon("code")}</span><h3><a href="{{pre}}services/web-development">Website design &amp; development</a></h3><p>Fast, mobile-friendly business websites and online shops, built to turn visitors into paying customers.</p><a class="more" href="{{pre}}services/web-development">Web development &rarr;</a></article>
+  <article class="card"><span class="ico">{icon("code")}</span><h3><a href="{{pre}}services/website-design-company-kenya">Website design &amp; development</a></h3><p>Fast, mobile-friendly business websites and online shops, built to turn visitors into paying customers.</p><a class="more" href="{{pre}}services/website-design-company-kenya">Web development &rarr;</a></article>
   <article class="card"><span class="ico">{icon("search")}</span><h3><a href="{{pre}}services/seo">SEO services</a></h3><p>Rank on the first page of Google for the searches your customers make. Includes quality backlinks and monthly reports.</p><a class="more" href="{{pre}}services/seo">SEO packages &rarr;</a></article>
   <article class="card"><span class="ico">{icon("mega")}</span><h3><a href="{{pre}}services/digital-marketing">Digital marketing</a></h3><p>Google Ads, Facebook, Instagram and TikTok campaigns and content that bring enquiries every week.</p><a class="more" href="{{pre}}services/digital-marketing">Marketing packages &rarr;</a></article>
 </div>"""
@@ -337,7 +337,7 @@ def build():
       ("Can I update the website myself?", "Yes. We can set up an easy editor and show you how to change text, photos and products."),
       ("Do I own my website and domain?", "Yes. The domain is registered in your name, and once your invoices are paid the website is yours."),
     ]
-    pages["services/web-development"] = page("services/web-development",
+    pages["services/website-design-company-kenya"] = page("services/website-design-company-kenya",
       "Web Design & Development Company in Nairobi, Kenya | Protech Digital",
       "Professional website design and development in Nairobi, Kenya. Business websites and online shops with free M-Pesa, WhatsApp & call integration. From KES 25,000.",
       f"""<section class="page-hero"><div class="wrap">
@@ -377,7 +377,7 @@ def build():
 </div></section>
 <section class="section"><div class="narrow"><h2>Web development FAQs</h2>{faq_block(web_faq)}</div></section>
 {cta_band("Stop losing customers to businesses that are online", "Order your website now and pay just 80% to get started.")}""",
-      depth=1, nav="services/web-development", crumbs=[("services/web-development", "Web development")],
+      depth=1, nav="services/website-design-company-kenya", crumbs=[("services/website-design-company-kenya", "Web development")],
       schema=[faq_schema(web_faq), {"@context": "https://schema.org", "@type": "Service", "serviceType": "Web design and development", "provider": {"@id": SITE + "/#organization"}, "areaServed": "Kenya",
               "offers": [{"@type": "Offer", "name": d["label"], "price": d["price"], "priceCurrency": "KES"} for d in PRICING["design"]]}])
 
@@ -857,7 +857,7 @@ def build():
             content = content.replace('href="services/', 'href="/services/')
         f.write_text(content, encoding="utf-8")
 
-    urls = ["", "services/web-development", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"] + ["blog"] + ["blog/" + x["slug"] for x in POSTS] + ["blog/tag/" + k for k, _ in all_tags]
+    urls = ["", "services/website-design-company-kenya", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"] + ["blog"] + ["blog/" + x["slug"] for x in POSTS] + ["blog/tag/" + k for k, _ in all_tags]
     home_img = f"<image:image><image:loc>{SITE}/images/share-logo.jpg</image:loc><image:title>Website designers in Kenya | Protech Digital</image:title><image:caption>Protech Digital, website designers in Kenya: web design, SEO and digital marketing in Nairobi</image:caption></image:image>"
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(
         f"  <url><loc>{SITE}/{u}</loc><lastmod>{'2026-12-11' if u.startswith('blog') else '2026-12-01'}</lastmod><changefreq>{'weekly' if not u else 'monthly'}</changefreq><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.5' if u.startswith('blog/tag') else '0.8' if u.startswith('blog') else '0.6'}</priority>{home_img if not u else ''}</url>\n" for u in urls) + "</urlset>\n"

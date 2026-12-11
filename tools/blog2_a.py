@@ -47,7 +47,7 @@ POSTS = [
 
 <h3>3. Technical SEO and website speed in Kenya</h3>
 <p>Many Kenyan websites are slow on mobile data. Google notices, and so do customers. Therefore, our <a href="{pre}services/seo">technical SEO service</a> fixes speed, mobile usability, broken links, redirects, sitemaps and indexing problems.</p>
-<p>We also check Core Web Vitals, which are Google's speed and stability scores. In fact, a faster site often ranks higher and converts better at the same time. If your site is very old, we may recommend a <a href="{pre}services/web-development">new website build</a> instead.</p>
+<p>We also check Core Web Vitals, which are Google's speed and stability scores. In fact, a faster site often ranks higher and converts better at the same time. If your site is very old, we may recommend a <a href="{pre}services/website-design-company-kenya">new website build</a> instead.</p>
 
 <h3>4. Local SEO and Google Business Profile in Nairobi</h3>
 <p>Local SEO puts you in the Google Maps "local pack", the three businesses shown with a map. This is vital for searches such as "dentist in Kilimani" or "car hire in Mombasa". We set up and optimise your Google Business Profile, photos, categories and reviews strategy.</p>
@@ -97,7 +97,7 @@ POSTS = [
 <p>For most Kenyan businesses, the best answer is both. Use ads for quick enquiries, and use SEO to lower your costs over time. As a result, you get customers today and build a stronger business for tomorrow.</p>
 
 <h2>Is your website ready for SEO?</h2>
-<p>SEO works best on a fast, mobile-friendly website with clear calls to action. If your site is slow, outdated or hard to use, rankings alone will not bring sales. In that case, we recommend a <a href="{pre}services/web-development">new website</a> first.</p>
+<p>SEO works best on a fast, mobile-friendly website with clear calls to action. If your site is slow, outdated or hard to use, rankings alone will not bring sales. In that case, we recommend a <a href="{pre}services/website-design-company-kenya">new website</a> first.</p>
 <p>Every website we build comes with on-page SEO, free M-Pesa integration, free WhatsApp and call buttons, and one free month of Google Ads. You can see <a href="{pre}blog/website-design-prices-in-kenya">website design prices in Kenya</a> or pay with our <a href="{pre}blog/website-design-payment-plans-kenya">website payment plans</a>: 80% now and 20% on completion.</p>
 <p>If your website is not appearing on Google at all, start with our guide: <a href="{pre}blog/website-not-showing-on-google-kenya">why your website is not showing on Google</a>.</p>
 
@@ -173,7 +173,7 @@ POSTS = [
 <p><strong>Competition.</strong> Ranking for "lawyers in Nairobi" takes more work than ranking for "advocates in Nyeri". Consequently, competitive keywords need more content and more backlinks.</p>
 <p><strong>Number of keywords.</strong> Targeting 5 keywords costs less than targeting 30. For example, a single clinic may need 5 to 10 keywords, while an online shop may need 50 or more.</p>
 <p><strong>Location.</strong> Local SEO in one town is cheaper than national SEO across Kenya. Similarly, targeting several towns, such as Nairobi, Mombasa and Kisumu, needs separate pages and more work.</p>
-<p><strong>Your website.</strong> A slow or broken website needs technical fixes first. In some cases, a <a href="{pre}services/web-development">new website</a> is cheaper than repairing an old one.</p>
+<p><strong>Your website.</strong> A slow or broken website needs technical fixes first. In some cases, a <a href="{pre}services/website-design-company-kenya">new website</a> is cheaper than repairing an old one.</p>
 <p><strong>Content and backlinks.</strong> Articles and quality links are the biggest monthly costs. As a result, packages with more articles and links cost more, and also rank faster.</p>
 
 <h2>Our SEO packages and prices in Kenya</h2>
@@ -331,7 +331,7 @@ POSTS = [
 
 <h3>Technical SEO and site speed</h3>
 <p>Many Nairobi visitors browse on mobile data. Slow sites lose them in seconds. Therefore, we fix speed, mobile issues, broken links and indexing errors.</p>
-<p>If your site is outdated, we can also build a fast new one. Our <a href="{pre}services/web-development">web development team</a> builds every site with SEO built in.</p>
+<p>If your site is outdated, we can also build a fast new one. Our <a href="{pre}services/website-design-company-kenya">web development team</a> builds every site with SEO built in.</p>
 
 <h3>Google Maps and local SEO in Nairobi</h3>
 <p>For many businesses, Google Maps brings more calls than the website. We optimise your Google Business Profile, categories, photos and service areas. Likewise, we help you collect genuine reviews from happy customers.</p>

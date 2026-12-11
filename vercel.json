@@ -15,7 +15,12 @@
     },
     {
       "source": "/services/:slug(access-control|alarm-systems|armed-security|cash-in-transit|cctv|close-protection|event-security|fire-response|forensics|investigations|k9-dog-units|manned-guarding|rapid-response|residential-security|risk-consulting|security-contractor|security-training|vehicle-tracking)",
-      "destination": "/services/web-development",
+      "destination": "/services/website-design-company-kenya",
+      "permanent": true
+    },
+    {
+      "source": "/services/web-development",
+      "destination": "/services/website-design-company-kenya",
       "permanent": true
     },
     {

@@ -253,6 +253,7 @@ POSTS = [
 "related": ["web-designers-in-kenya", "web-developers-in-kenya", "best-web-designers-in-kenya"],
 "body": """
 <p>Hiring a <strong>website design company in Kenya</strong> is a business decision, not just a design choice. Your website will be your shop window, your salesperson and your customer service desk. Here's how to compare website design companies in Kenya and choose with confidence.</p>
+<p>Looking for a team to build it? See our <a href="{pre}services/website-design-company-kenya">website design company in Kenya</a> page for packages, prices and examples.</p>
 
 <h2>Why work with a company for website design?</h2>
 <p>A company gives you a team: a designer, a developer and someone who understands SEO and marketing. It also gives you accountability, with invoices, terms and support after launch. That's the difference between a website and a business tool.</p>

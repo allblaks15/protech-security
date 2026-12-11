@@ -269,7 +269,7 @@ POSTS = [
 
 <h2>Get your Mombasa website today</h2>
 <p>Your customers are already searching for what you sell. Make sure they find you, not your competitors. With our 80/20 plan, you can start today.</p>
-<p>Use the form below to choose your website and see your total instantly. Alternatively, call or WhatsApp <a href="tel:+254725310112">0725 310 112</a>, email <a href="mailto:hello@pro-tech.co.ke">hello@pro-tech.co.ke</a>, or visit our <a href="{pre}contact">contact page</a>. See our <a href="{pre}pricing">pricing</a>, our <a href="{pre}services/web-development">web development services</a>, learn <a href="{pre}about">about us</a> or browse our <a href="{pre}blog">blog</a>.</p>
+<p>Use the form below to choose your website and see your total instantly. Alternatively, call or WhatsApp <a href="tel:+254725310112">0725 310 112</a>, email <a href="mailto:hello@pro-tech.co.ke">hello@pro-tech.co.ke</a>, or visit our <a href="{pre}contact">contact page</a>. See our <a href="{pre}pricing">pricing</a>, our <a href="{pre}services/website-design-company-kenya">web development services</a>, learn <a href="{pre}about">about us</a> or browse our <a href="{pre}blog">blog</a>.</p>
 [[ORDER]]
 """,
 "faq": [

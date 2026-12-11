@@ -51,7 +51,7 @@ POSTS = [
 
 <h3>Local landing pages for every town you serve</h3>
 <p>If you serve several areas, each one deserves its own page. For example, a cleaning company may need pages for Kilimani, Lavington, Karen and Runda. Similarly, a courier may need pages for Nairobi, Mombasa, Kisumu and Nakuru.</p>
-<p>Each page includes local details, landmarks, directions and FAQs. Therefore, Google can match the page to searches in that area. We build these pages as part of our <a href="{pre}services/web-development">web development</a> and SEO work.</p>
+<p>Each page includes local details, landmarks, directions and FAQs. Therefore, Google can match the page to searches in that area. We build these pages as part of our <a href="{pre}services/website-design-company-kenya">web development</a> and SEO work.</p>
 
 <h3>Local citations and Kenyan business directories</h3>
 <p>Citations are mentions of your business name, address and phone number on other sites. Examples include Kenyan business directories, industry associations and map services. Google uses them to confirm you are real and trusted.</p>
@@ -180,7 +180,7 @@ POSTS = [
 
 <h3>4. Your website is too slow</h3>
 <p>Most Kenyans browse on phones using mobile data. If your site takes more than a few seconds to load, visitors leave. Moreover, Google measures speed through Core Web Vitals and uses it in rankings.</p>
-<p><strong>Fix:</strong> Compress images, use modern formats like WebP, remove heavy plugins and use good hosting. If your site is built on an old, bloated theme, a <a href="{pre}services/web-development">new fast website</a> may be cheaper than repairs.</p>
+<p><strong>Fix:</strong> Compress images, use modern formats like WebP, remove heavy plugins and use good hosting. If your site is built on an old, bloated theme, a <a href="{pre}services/website-design-company-kenya">new fast website</a> may be cheaper than repairs.</p>
 
 <h3>5. It does not work well on mobile</h3>
 <p>Google ranks websites based on their mobile version. If text is tiny, buttons are cramped or pages break on phones, your rankings suffer. Additionally, mobile visitors will not call or buy.</p>
