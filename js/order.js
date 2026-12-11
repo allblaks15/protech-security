@@ -10,7 +10,7 @@
   var kes = function (n) { return "KES " + Number(n).toLocaleString("en-KE"); };
   var esc = function (s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
 
-  function radioCards(container, name, items, period) {
+  function radioCards(container, name, items, period, def) {
     container.innerHTML = items.map(function (it, i) {
       var feats = (it.features || []).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("");
       var price = it.price ? kes(it.price) + (period ? " / " + period : "") : "Free";
@@ -19,7 +19,7 @@
         (feats ? "<ul>" + feats + "</ul>" : "") + "</span></label>";
     }).join("");
     var pre = params.get(name);
-    var pick = (pre && container.querySelector('input[value="' + CSS.escape(pre) + '"]')) || container.querySelector("input[data-popular]") || container.querySelector("input");
+    var pick = (pre && container.querySelector('input[value="' + CSS.escape(pre) + '"]')) || (def && container.querySelector('input[value="' + def + '"]')) || container.querySelector("input[data-popular]") || container.querySelector("input");
     if (pick) pick.checked = true;
   }
   function monthsSeg(container, code) {
@@ -53,14 +53,18 @@
   function tld(d) { return /\.co\.ke$/.test(d) ? "co.ke" : /\.com$/.test(d) ? "com" : null; }
   function cleanDomain(d) { return String(d || "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, ""); }
   function val(name) { var el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ""; }
-  function wants(v) { var el = form.querySelector('input[name="want"][value="' + v + '"]'); return el && el.checked; }
+  function wants(v) {
+    if (v === "website") return (val("hosting") || "none") !== "none" || (val("design") || "none") !== "none";
+    return val(v === "seo" ? "wantSeo" : "wantMarketing") === "yes";
+  }
+  function setRadio(name, value) { var el = form.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; }
   function find(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
 
   function selection() {
     return {
       website: wants("website"),
       domain: cleanDomain($("#domain").value),
-      domainOption: $("#own-domain").checked ? "own" : "register",
+      domainOption: val("domainOption") === "own" ? "own" : "register",
       hosting: val("hosting"), design: val("design"),
       seo: wants("seo") ? val("seo") : "", seoMonths: val("seoMonths"),
       marketing: wants("marketing") ? val("marketing") : "", marketingMonths: val("marketingMonths"),
@@ -103,7 +107,11 @@
 
   function render() {
     platformLimit();
-    ["website", "seo", "marketing"].forEach(function (v) { $("#box-" + v).hidden = !wants(v); });
+    $("#box-seo").hidden = !wants("seo");
+    $("#box-marketing").hidden = !wants("marketing");
+    $("#box-domain").hidden = !wants("website");
+    $("#web-free").hidden = val("design") === "none";
+    $("#domain-label").textContent = val("domainOption") === "own" ? "Your domain name" : "Domain name you want us to buy";
     var sel = selection(), c = calc(sel);
     var body = $("#sum-body"), block = $("#pay-block");
     if (!c.items.length) { body.innerHTML = '<p class="empty">Choose a service to see your total.</p>'; block.hidden = true; return; }
@@ -142,7 +150,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var sel = selection(), c = calc(sel);
-    if (!c.items.length) return status("err", "Choose at least one service.");
+    if (!c.items.length || !c.total) return status("err", "Choose at least one service: hosting, a website, SEO or digital marketing.");
     if (c.err) { status("err", c.err); if (/domain/i.test(c.err)) $("#domain").focus(); return; }
     var req = ["#name", "#email", "#phone"];
     for (var i = 0; i < req.length; i++) { var el = $(req[i]); if (!el.checkValidity() || !el.value.trim()) { el.reportValidity(); el.focus(); return; } }
@@ -172,17 +180,18 @@
 
   fetch("/api/pricing").then(function (r) { return r.json(); }).then(function (pricing) {
     P = pricing;
-    radioCards(form.querySelector('[data-group="hosting"]'), "hosting", P.hosting, "year");
-    radioCards(form.querySelector('[data-group="design"]'), "design", P.design, "");
+    var serviceOnly = (params.get("seo") || params.get("marketing")) && !(params.get("website") || params.get("design") || params.get("hosting"));
+    radioCards(form.querySelector('[data-group="hosting"]'), "hosting", P.hosting, "year", serviceOnly ? "none" : "starter");
+    radioCards(form.querySelector('[data-group="design"]'), "design", P.design, "", serviceOnly ? "none" : "");
     radioCards(form.querySelector('[data-group="seo"]'), "seo", P.monthly.seo.packages, "month");
     radioCards(form.querySelector('[data-group="marketing"]'), "marketing", P.monthly.marketing.packages, "month");
     monthsSeg(form.querySelector('[data-months="seo"]'), "seo");
     monthsSeg(form.querySelector('[data-months="marketing"]'), "marketing");
     chips(form.querySelector('[data-chips="marketingPlatforms"]'), "marketingPlatforms", P.monthly.marketing.platforms);
     chips(form.querySelector('[data-chips="marketingGoals"]'), "marketingGoals", P.monthly.marketing.goals);
-    if (params.get("website") || params.get("design") || params.get("hosting")) form.querySelector('input[name="want"][value="website"]').checked = true;
-    if (params.get("seo")) form.querySelector('input[name="want"][value="seo"]').checked = true;
-    if (params.get("marketing")) form.querySelector('input[name="want"][value="marketing"]').checked = true;
+    if (params.get("seo")) setRadio("wantSeo", "yes");
+    if (params.get("marketing")) setRadio("wantMarketing", "yes");
+    if (params.get("domainOption") === "own") setRadio("domainOption", "own");
     if (params.get("domain")) $("#domain").value = params.get("domain");
     form.addEventListener("input", render);
     form.addEventListener("change", render);

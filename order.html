@@ -51,36 +51,49 @@
 <section class="section" style="padding-top:36px"><div class="wrap">
 <form id="order-form" class="order-layout" novalidate>
   <div>
-    <div class="step-box"><h2><span class="n">1</span>What do you need?</h2>
-      <div class="svc-pick">
-        <label class="opt"><input type="checkbox" name="want" value="website"><span class="box"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/><path d="M14 4l-4 16"/></svg> Website</strong>Domain, hosting &amp; design</span></label>
-        <label class="opt"><input type="checkbox" name="want" value="seo"><span class="box"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg> SEO</strong>Rank on Google page 1</span></label>
-        <label class="opt"><input type="checkbox" name="want" value="marketing"><span class="box"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 001 1h3l5 4V6L7 10H4a1 1 0 00-1 1z"/><path d="M16 8a5 5 0 010 8"/><path d="M19 5a9 9 0 010 14"/></svg> Digital marketing</strong>Ads &amp; social media</span></label>
+    <div class="step-box"><h2><span class="n"></span>Hosting package</h2>
+      <p class="domain-hint" style="margin-top:0">We've picked <strong>Starter hosting</strong> for you. Change it if you need more.</p>
+      <div class="pkg-grid" data-group="hosting"></div>
+    </div>
+    <div class="step-box"><h2><span class="n"></span>Website design</h2>
+      <div class="pkg-grid" data-group="design"></div>
+      <p id="web-free" style="margin-top:18px;font-weight:600;color:var(--green-d)">&#10003; FREE M-Pesa integration &nbsp; &#10003; FREE WhatsApp &amp; call integration &nbsp; &#10003; FREE 1 month Google Ads</p>
+    </div>
+    <div class="step-box"><h2><span class="n"></span>Do you want to rank number 1 on Google?</h2>
+      <div class="svc-pick yn">
+        <label class="opt"><input type="radio" name="wantSeo" value="yes"><span class="box"><strong>Yes, add SEO</strong>Get found on Google page 1 by people searching for what you sell</span></label>
+        <label class="opt"><input type="radio" name="wantSeo" value="no" checked><span class="box"><strong>No, not now</strong>Skip SEO</span></label>
+      </div>
+      <div id="box-seo" hidden>
+        <div class="sub"><span class="label">SEO package</span><div class="pkg-grid" data-group="seo"></div></div>
+        <div class="sub"><span class="label">Project duration</span><div class="seg" data-months="seo"></div></div>
+        <p class="domain-hint">Includes backlinks and a monthly report. You pay the first month in full now; later months are invoiced every 30 days.</p>
       </div>
     </div>
-    <div class="step-box" id="box-website" hidden><h2><span class="n">2</span>Your website</h2>
-      <div class="field"><label for="domain">Domain name you want</label>
+    <div class="step-box"><h2><span class="n"></span>Do you need digital marketing?</h2>
+      <div class="svc-pick yn">
+        <label class="opt"><input type="radio" name="wantMarketing" value="yes"><span class="box"><strong>Yes, add digital marketing</strong>Ads &amp; social media that bring you customers</span></label>
+        <label class="opt"><input type="radio" name="wantMarketing" value="no" checked><span class="box"><strong>No, not now</strong>Skip digital marketing</span></label>
+      </div>
+      <div id="box-marketing" hidden>
+        <div class="sub"><span class="label">Digital marketing package</span><div class="pkg-grid" data-group="marketing"></div></div>
+        <fieldset class="sub chips-set"><legend class="label">Which platforms? <span id="plat-limit" class="domain-hint"></span></legend><div class="chips" data-chips="marketingPlatforms"></div></fieldset>
+        <fieldset class="sub chips-set"><legend class="label">What do you want to achieve?</legend><div class="chips" data-chips="marketingGoals"></div></fieldset>
+        <div class="sub"><span class="label">Project duration</span><div class="seg" data-months="marketing"></div></div>
+        <p class="domain-hint">Includes a monthly report. You pay the first month in full now; later months are invoiced every 30 days.</p>
+      </div>
+    </div>
+    <div class="step-box" id="box-domain"><h2><span class="n"></span>Your domain</h2>
+      <div class="svc-pick yn">
+        <label class="opt"><input type="radio" name="domainOption" value="register" checked><span class="box"><strong>Buy this domain for me</strong>.co.ke KES 1,500/yr &middot; .com KES 2,000/yr</span></label>
+        <label class="opt"><input type="radio" name="domainOption" value="own"><span class="box"><strong>I already own this domain</strong>We'll connect it for free</span></label>
+      </div>
+      <div class="field" style="margin-top:16px"><label for="domain" id="domain-label">Domain name you want</label>
         <div class="domain-row"><input id="domain" name="domain" placeholder="mybusiness.co.ke" autocomplete="off" inputmode="url" spellcheck="false"></div>
-        <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:6px"><input type="checkbox" id="own-domain" style="width:auto"> I already own this domain</label>
         <p class="domain-hint" id="domain-hint" aria-live="polite">We register <strong>.co.ke</strong> (KES 1,500/yr) and <strong>.com</strong> (KES 2,000/yr). We confirm availability before registering.</p>
       </div>
-      <div class="sub"><span class="label">Hosting package</span><div class="pkg-grid" data-group="hosting"></div></div>
-      <div class="sub"><span class="label">Design package</span><div class="pkg-grid" data-group="design"></div></div>
-      <p style="margin-top:18px;font-weight:600;color:var(--green-d)">&#10003; FREE M-Pesa integration &nbsp; &#10003; FREE WhatsApp &amp; call integration &nbsp; &#10003; FREE 1 month Google Ads</p>
     </div>
-    <div class="step-box" id="box-seo" hidden><h2><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></span>SEO package</h2>
-      <div class="pkg-grid" data-group="seo"></div>
-      <div class="sub"><span class="label">Project duration</span><div class="seg" data-months="seo"></div></div>
-      <p class="domain-hint">Includes backlinks and a monthly report. You pay the first month in full now; later months are invoiced every 30 days.</p>
-    </div>
-    <div class="step-box" id="box-marketing" hidden><h2><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 001 1h3l5 4V6L7 10H4a1 1 0 00-1 1z"/><path d="M16 8a5 5 0 010 8"/><path d="M19 5a9 9 0 010 14"/></svg></span>Digital marketing package</h2>
-      <div class="pkg-grid" data-group="marketing"></div>
-      <fieldset class="sub chips-set"><legend class="label">Which platforms? <span id="plat-limit" class="domain-hint"></span></legend><div class="chips" data-chips="marketingPlatforms"></div></fieldset>
-      <fieldset class="sub chips-set"><legend class="label">What do you want to achieve?</legend><div class="chips" data-chips="marketingGoals"></div></fieldset>
-      <div class="sub"><span class="label">Project duration</span><div class="seg" data-months="marketing"></div></div>
-      <p class="domain-hint">Includes a monthly report. You pay the first month in full now; later months are invoiced every 30 days.</p>
-    </div>
-    <div class="step-box"><h2><span class="n">&#9742;</span>Your details</h2>
+    <div class="step-box"><h2><span class="n"></span>Your details</h2>
       <div class="grid g2" style="gap:0 16px">
         <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="business">Business name (optional)</label><input id="business" name="business" autocomplete="organization"></div>
