@@ -25,11 +25,12 @@
   function styleCards(container) {
     container.innerHTML = P.styles.map(function (st) {
       return '<label class="opt style-opt"><input type="radio" name="style" value="' + st.id + '">' +
-        '<span class="box"><img src="images/templates/' + st.id + '.webp" width="478" height="358" alt="' + esc(st.label) + ' website example" loading="lazy" decoding="async">' +
+        '<span class="box"><span class="slideshow" data-base="images/templates/' + st.id + '" data-count="9" data-hold="2400"><img src="images/templates/' + st.id + '-1.webp" width="478" height="358" alt="' + esc(st.label) + ' website example" loading="lazy" decoding="async"></span>' +
         "<strong>" + esc(st.label) + "</strong><span>" + esc(st.desc) + "</span></span></label>";
     }).join("");
     var pre = params.get("style") || (params.get("design") === "ecommerce" ? "shop" : "");
     if (pre) setRadio("style", pre);
+    if (window.startSlides) window.startSlides(container);
   }
   function monthsSeg(container, code) {
     container.innerHTML = P.durations.map(function (m, i) {
@@ -127,6 +128,12 @@
     $("#box-domain").hidden = !wants("website");
     $("#web-free").hidden = val("design") === "none";
     $("#style-pick").hidden = val("design") === "none";
+    var demo = { shop: "shop", construction: "construction" }[val("style")] || "clinic", box = $("#seo-demo");
+    if (box && box.getAttribute("data-k") !== demo && wants("seo")) {
+      box.setAttribute("data-k", demo);
+      box.innerHTML = '<div class="slideshow seo-demo" data-base="images/seo/' + demo + '" data-count="6" data-hold="3000"><img src="images/seo/' + demo + '-1.webp" width="508" height="503" alt="How SEO brings customers to your website, step by step" decoding="async"></div>';
+      if (window.startSlides) window.startSlides(box);
+    }
     $("#domain-label").textContent = val("domainOption") === "own" ? "Your domain name" : "Domain name you want us to buy";
     var sel = selection(), c = calc(sel);
     var body = $("#sum-body"), block = $("#pay-block");

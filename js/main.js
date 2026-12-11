@@ -16,6 +16,47 @@
       }
     });
   }
+  // Crossfading slideshows: <div class="slideshow" data-base="images/seo/shop" data-count="6" data-hold="3000"><img src="...-1.webp"></div>
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function setup(box) {
+    if (box.getAttribute("data-ready")) return;
+    box.setAttribute("data-ready", "1");
+    var base = box.getAttribute("data-base"), n = +box.getAttribute("data-count") || 1, hold = +box.getAttribute("data-hold") || 2600;
+    var first = box.querySelector("img"), imgs = [first], i = 0, timer = null, paused = false;
+    first.classList.add("on");
+    for (var k = 2; k <= n; k++) {
+      var im = document.createElement("img");
+      im.src = base + "-" + k + ".webp"; im.alt = ""; im.decoding = "async";
+      im.setAttribute("aria-hidden", "true");
+      box.appendChild(im); imgs.push(im);
+    }
+    var dots = document.createElement("div"); dots.className = "dots";
+    imgs.forEach(function (_, k) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Show step " + (k + 1));
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); go(k); restart(); });
+      dots.appendChild(b);
+    });
+    box.appendChild(dots);
+    function go(k) {
+      imgs[i].classList.remove("on"); dots.children[i].classList.remove("on");
+      i = (k + n) % n;
+      imgs[i].classList.add("on"); dots.children[i].classList.add("on");
+    }
+    function restart() { clearInterval(timer); if (!reduce) timer = setInterval(function () { if (!paused) go(i + 1); }, hold); }
+    box.addEventListener("mouseenter", function () { paused = true; });
+    box.addEventListener("mouseleave", function () { paused = false; });
+    dots.children[0].classList.add("on");
+    restart();
+  }
+  window.startSlides = function (root) {
+    var boxes = (root || document).querySelectorAll(".slideshow:not([data-ready])");
+    if (!("IntersectionObserver" in window)) { boxes.forEach(setup); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); setup(en.target); } });
+    }, { rootMargin: "200px" });
+    boxes.forEach(function (b) { io.observe(b); });
+  };
+  window.startSlides();
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
   // Contact form via FormSubmit AJAX (falls back to a normal POST without JS)
