@@ -22,6 +22,15 @@
     var pick = (pre && container.querySelector('input[value="' + CSS.escape(pre) + '"]')) || (def && container.querySelector('input[value="' + def + '"]')) || container.querySelector("input[data-popular]") || container.querySelector("input");
     if (pick) pick.checked = true;
   }
+  function styleCards(container) {
+    container.innerHTML = P.styles.map(function (st) {
+      return '<label class="opt style-opt"><input type="radio" name="style" value="' + st.id + '">' +
+        '<span class="box"><img src="images/templates/' + st.id + '.webp" width="478" height="358" alt="' + esc(st.label) + ' website example" loading="lazy" decoding="async">' +
+        "<strong>" + esc(st.label) + "</strong><span>" + esc(st.desc) + "</span></span></label>";
+    }).join("");
+    var pre = params.get("style") || (params.get("design") === "ecommerce" ? "shop" : "");
+    if (pre) setRadio("style", pre);
+  }
   function monthsSeg(container, code) {
     container.innerHTML = P.durations.map(function (m, i) {
       return '<label><input type="radio" name="' + code + 'Months" value="' + m + '"' + (i === 0 ? " checked" : "") + "><span>" + m + " month" + (m > 1 ? "s" : "") + "</span></label>";
@@ -65,7 +74,7 @@
       website: wants("website"),
       domain: cleanDomain($("#domain").value),
       domainOption: val("domainOption") === "own" ? "own" : "register",
-      hosting: val("hosting"), design: val("design"),
+      hosting: val("hosting"), design: val("design"), style: val("design") === "none" ? "" : val("style"),
       seo: wants("seo") ? val("seo") : "", seoMonths: val("seoMonths"),
       marketing: wants("marketing") ? val("marketing") : "", marketingMonths: val("marketingMonths"),
       marketingPlatforms: checked("marketingPlatforms"), marketingGoals: checked("marketingGoals")
@@ -83,7 +92,13 @@
       else if (!t) { err = "We register .co.ke and .com domains."; hint.className = "domain-hint err"; hint.textContent = "We register .co.ke and .com domains. Try " + d.split(".")[0] + ".co.ke or " + d.split(".")[0] + ".com"; }
       else { var dm = find(P.domains, t); items.push([dm.label + ": " + d, dm.price]); hint.className = "domain-hint ok"; hint.textContent = d + " is " + kes(dm.price) + " a year. We'll confirm it's available before registering."; }
       var h = find(P.hosting, sel.hosting); if (h && h.price) items.push([h.label + " (1 year)", h.price]);
-      var ds = find(P.design, sel.design); if (ds) items.push([ds.label + " design & build", ds.price]);
+      var ds = find(P.design, sel.design);
+      if (ds && ds.price) {
+        items.push([ds.label + " design & build", ds.price]);
+        var st = find(P.styles, sel.style);
+        if (st) items.push(["Website style: " + st.label, 0, "Included"]);
+        else err = err || "Choose the look you want for your website.";
+      }
       web = items.reduce(function (s, i) { return s + i[1]; }, 0);
     }
     ["seo", "marketing"].forEach(function (code) {
@@ -111,11 +126,12 @@
     $("#box-marketing").hidden = !wants("marketing");
     $("#box-domain").hidden = !wants("website");
     $("#web-free").hidden = val("design") === "none";
+    $("#style-pick").hidden = val("design") === "none";
     $("#domain-label").textContent = val("domainOption") === "own" ? "Your domain name" : "Domain name you want us to buy";
     var sel = selection(), c = calc(sel);
     var body = $("#sum-body"), block = $("#pay-block");
     if (!c.items.length) { body.innerHTML = '<p class="empty">Choose a service to see your total.</p>'; block.hidden = true; return; }
-    var html = "<ul>" + c.items.map(function (i) { return "<li><span>" + esc(i[0]) + "</span><b>" + (i[1] ? kes(i[1]) : "Free") + "</b></li>"; }).join("") + "</ul>";
+    var html = "<ul>" + c.items.map(function (i) { return "<li><span>" + esc(i[0]) + "</span><b>" + (i[1] ? kes(i[1]) : i[2] || "Free") + "</b></li>"; }).join("") + "</ul>";
     html += '<div class="tot"><span>Total</span><span>' + kes(c.total) + "</span></div>";
     if (sel.website) html += '<ul class="free"><li>&#10003; FREE M-Pesa integration</li><li>&#10003; FREE WhatsApp &amp; call integration</li><li>&#10003; FREE 1 month Google Ads</li></ul>';
     if (sel.seo || sel.marketing) html += '<ul class="free"><li>&#10003; Monthly reports included</li></ul>';
@@ -151,7 +167,7 @@
     e.preventDefault();
     var sel = selection(), c = calc(sel);
     if (!c.items.length || !c.total) return status("err", "Choose at least one service: hosting, a website, SEO or digital marketing.");
-    if (c.err) { status("err", c.err); if (/domain/i.test(c.err)) $("#domain").focus(); return; }
+    if (c.err) { status("err", c.err); if (/domain/i.test(c.err)) $("#domain").focus(); else if (/look/i.test(c.err)) $("#style-pick").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     var req = ["#name", "#email", "#phone"];
     for (var i = 0; i < req.length; i++) { var el = $(req[i]); if (!el.checkValidity() || !el.value.trim()) { el.reportValidity(); el.focus(); return; } }
     var payload = {
@@ -185,6 +201,7 @@
     radioCards(form.querySelector('[data-group="design"]'), "design", P.design, "", serviceOnly ? "none" : "");
     radioCards(form.querySelector('[data-group="seo"]'), "seo", P.monthly.seo.packages, "month");
     radioCards(form.querySelector('[data-group="marketing"]'), "marketing", P.monthly.marketing.packages, "month");
+    styleCards(form.querySelector("[data-styles]"));
     monthsSeg(form.querySelector('[data-months="seo"]'), "seo");
     monthsSeg(form.querySelector('[data-months="marketing"]'), "marketing");
     chips(form.querySelector('[data-chips="marketingPlatforms"]'), "marketingPlatforms", P.monthly.marketing.platforms);
