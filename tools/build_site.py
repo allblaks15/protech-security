@@ -1,6 +1,8 @@
 """Builds the static pages of pro-tech.co.ke (Protech Digital).
 
-Run from the project root:  python tools/build_site.py
+Run from the project root:  python tools/build_site.py --blog-only
+(--blog-only writes just blog/*, blog tag pages and sitemap.xml. The other pages have been
+edited by hand since this generator was written, so a full build would overwrite them.)
 Prices come from lib/pricing.js (the same file the checkout uses), so they never drift apart.
 """
 import json, subprocess, html, pathlib, sys
@@ -107,7 +109,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
-<link rel="stylesheet" href="{pre}css/style.css?v=5">
+<link rel="stylesheet" href="{pre}css/style.css?v=6">
 {ld_html}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -151,7 +153,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
 </div></footer>
 <a class="wa-float" href="{WA}?text=Hi%20Protech%20Digital%2C%20I%20want%20a%20website" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{WA_SVG}</a>
 <nav class="mobile-cta" aria-label="Quick actions"><a href="tel:{PHONE}">Call us</a><a href="{pre}order">Order now</a></nav>
-<script src="{pre}js/main.js?v=3" defer></script>
+<script src="{pre}js/main.js?v=4" defer></script>
 {script_html}</body>
 </html>
 """
@@ -651,16 +653,52 @@ def build():
 <p><a class="btn btn-green" href="/order">Order a website</a> <a class="btn btn-outline" href="/">Home page</a></p></div></section>""", noindex=True)
 
     # ---------- Blog ----------
-    from blog_posts import POSTS, DATE
+    from blog_posts import POSTS as P1, DATE
+    from blog_posts_2 import POSTS as P2
+    POSTS = P2 + P1  # newest first
     prices = {
       "basic": kes(PRICING["design"][0]["price"]), "business": kes(PRICING["design"][1]["price"]), "shop": kes(PRICING["design"][2]["price"]),
       "host": kes(PRICING["hosting"][0]["price"]), "hostbiz": kes(PRICING["hosting"][1]["price"]), "hostpro": kes(PRICING["hosting"][2]["price"]),
       "coke": kes(PRICING["domains"][0]["price"]), "com": kes(PRICING["domains"][1]["price"]),
-      "seo": kes(PRICING["monthly"]["seo"]["packages"][0]["price"]), "mkt": kes(PRICING["monthly"]["marketing"]["packages"][0]["price"]),
+      "seo": kes(PRICING["monthly"]["seo"]["packages"][0]["price"]), "seogrowth": kes(PRICING["monthly"]["seo"]["packages"][1]["price"]),
+      "seopremium": kes(PRICING["monthly"]["seo"]["packages"][2]["price"]), "mkt": kes(PRICING["monthly"]["marketing"]["packages"][0]["price"]),
     }
-    POST_CTA = """<aside class="post-cta"><strong>Get a website that brings you paying clients</strong>
-  <p>Free M-Pesa integration, free WhatsApp &amp; call buttons and 1 free month of Google Ads with every website. Pay 80% now, 20% when it&#39;s done.</p>
-  <a class="btn btn-green" href="{pre}order">Order your website online &rarr;</a></aside>"""
+    POST_CTA = f"""<aside class="post-cta"><strong>Get a website that brings you paying clients</strong>
+  <p>Free M-Pesa integration, free WhatsApp &amp; call buttons and 1 free month of Google Ads with every website. Pay 80% now, 20% when it&#39;s done. Call or WhatsApp <a href="tel:{PHONE}">{PHONE_H}</a>.</p>
+  <a class="btn btn-green" href="{{pre}}order">Order your website online &rarr;</a> <a class="btn btn-outline" href="{WA}" target="_blank" rel="noopener">WhatsApp us</a></aside>"""
+    SEO_CTA = f"""<aside class="post-cta"><strong>Want your business at number 1 on Google?</strong>
+  <p>Our SEO packages include keyword research, on-page fixes, quality backlinks every month and a monthly ranking report. Call or WhatsApp <a href="tel:{PHONE}">{PHONE_H}</a> for a free SEO check.</p>
+  <a class="btn btn-green" href="{{pre}}order?seo=growth">Choose an SEO package &rarr;</a> <a class="btn btn-outline" href="{WA}" target="_blank" rel="noopener">WhatsApp us</a></aside>"""
+    def slideshow(base, n, w, h, hold, alt):
+        return f'<div class="slideshow" data-base="{{pre}}images/{base}" data-count="{n}" data-hold="{hold}"><img src="{{pre}}images/{base}-1.webp" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></div>'
+    LOOKS = '<div class="showcase post-showcase">' + "".join(
+        f'<a href="{{pre}}order?design={d}&amp;style={i}">{slideshow("templates/" + i, 9, 478, 358, 2400, l + " website design example")}<div class="cap"><strong>{l}</strong><em>Get this look &rarr;</em></div></a>'
+        for i, l, d in [("construction", "Construction &amp; services", "business"), ("photography", "Creative &amp; portfolio", "business"),
+                        ("shop", "Online shop", "ecommerce"), ("corporate", "Corporate &amp; company", "business")]) + "</div>"
+    def journey(k, who):
+        return f'<figure class="post-journey">{slideshow("seo/" + k, 6, 508, 503, 3000, "How SEO works: a " + who + " searches on Google, finds the website at number 1 and sends an enquiry")}<figcaption>How SEO brings a {who} to your website: search, #1 result, visit, enquiry, sale.</figcaption></figure>'
+    QUICK = """<section class="quick-order" id="order-now">
+  <h2>Order now: get started in 2 minutes</h2>
+  <p>Pick what you need. We show your exact total on the next page, and you can pay 80% now by M-Pesa or card. Prefer to talk? Call or WhatsApp <a href="tel:""" + PHONE + """">""" + PHONE_H + """</a>.</p>
+  <form action="{pre}order" method="get" class="qo-form" data-quick-order>
+    <fieldset><legend>Website</legend><div class="chips">
+      <label class="chip"><input type="radio" name="design" value="basic"><span>Basic website</span></label>
+      <label class="chip"><input type="radio" name="design" value="business" checked><span>Business website</span></label>
+      <label class="chip"><input type="radio" name="design" value="ecommerce"><span>Online shop</span></label>
+      <label class="chip"><input type="radio" name="design" value="none"><span>I already have a website</span></label>
+    </div></fieldset>
+    <fieldset><legend>Grow your business</legend><div class="chips">
+      <label class="chip"><input type="checkbox" name="seo" value="growth"[[SEOCHK]]><span>Rank #1 on Google (SEO)</span></label>
+      <label class="chip"><input type="checkbox" name="marketing" value="growth"><span>Digital marketing &amp; ads</span></label>
+    </div></fieldset>
+    <div class="qo-grid">
+      <div class="field"><label for="qo-name">Your name</label><input id="qo-name" data-qo="name" autocomplete="name" placeholder="Jane Wanjiku"></div>
+      <div class="field"><label for="qo-phone">Phone / M-Pesa number</label><input id="qo-phone" data-qo="phone" type="tel" autocomplete="tel" placeholder="07xx xxx xxx"></div>
+      <div class="field"><label for="qo-email">Email</label><input id="qo-email" data-qo="email" type="email" autocomplete="email" placeholder="you@business.co.ke"></div>
+    </div>
+    <button class="btn btn-green btn-lg" type="submit">See my total and order &rarr;</button>
+  </form>
+</section>"""
     by_slug = {x["slug"]: x for x in POSTS}
     POST_PHOTO = {
       "web-designers-in-kenya": ("website-designer-kenya-laptop", "Web designer in Kenya working on a client website"),
@@ -675,8 +713,13 @@ def build():
       "ecommerce-website-developers-in-kenya": ("seo-code-screen-nairobi", "Ecommerce website code on a developer screen in Nairobi"),
       "e-commerce-companies-in-kenya": ("happy-client-nairobi", "Kenyan online shop owner smiling"),
     }
-    def fill(t):
-        t = t.replace("[[CTA]]", POST_CTA)
+    for x in P2: POST_PHOTO[x["slug"]] = x["photo"]
+    import re as _re
+    tslug = lambda t: _re.sub(r"[^a-z0-9]+", "-", t.lower().replace(".co.ke", "co-ke")).strip("-")
+    def fill(t, x=None):
+        t = t.replace("[[CTA]]", POST_CTA).replace("[[SEOCTA]]", SEO_CTA).replace("[[LOOKS]]", LOOKS)
+        t = t.replace("[[ORDER]]", QUICK.replace("[[SEOCHK]]", " checked" if x and x.get("seo") else ""))
+        t = _re.sub(r"\[\[JOURNEY:(\w+):([^\]]+)\]\]", lambda m: journey(m.group(1), m.group(2)), t)
         for k, v in prices.items():
             t = t.replace(f"[[{k}]]", v)
         return t
@@ -684,28 +727,43 @@ def build():
     def post_card(x):
         ph, alt = POST_PHOTO[x["slug"]]
         return f"""<article class="card post-card"><a class="post-thumb" href="{{pre}}blog/{x['slug']}" tabindex="-1" aria-hidden="true">{photo(ph, alt, sizes="(max-width: 900px) 100vw, 33vw")}</a><span class="eyebrow">Guide</span><h3><a href="{{pre}}blog/{x['slug']}">{esc(cap(x['h1']))}</a></h3><p>{esc(x['desc'])}</p><a class="more" href="{{pre}}blog/{x['slug']}">Read the guide &rarr;</a></article>"""
+    # Tags: every keyword tag gets its own indexable page listing the guides that cover it.
+    tags = {}
+    for x in POSTS:
+        for t in x.get("tags", []):
+            tags.setdefault(tslug(t), {"name": t, "posts": []})["posts"].append(x)
+    def tag_list(x):
+        return '<nav class="post-tags" aria-label="Topics"><strong>Topics:</strong> ' + "".join(
+            f'<a rel="tag" href="{{pre}}blog/tag/{tslug(t)}">{esc(t)}</a>' for t in x.get("tags", [])) + "</nav>"
     for x in POSTS:
         url = f"{SITE}/blog/{x['slug']}"
+        date = x.get("date", DATE)
+        nice_date = {"2026-12-01": "1 December 2026", "2026-12-11": "11 December 2026"}.get(date, date)
         faq = [(q, fill(a)) for q, a in x["faq"]]
         rel = "".join(post_card(by_slug[r]) for r in x["related"])
-        words = len(x["body"].split())
+        words = len(_re.sub(r"<[^>]+>", " ", x["body"]).split())
         article = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": x["title"], "description": x["desc"],
-                   "keywords": x["keyword"], "datePublished": DATE, "dateModified": DATE, "inLanguage": "en-KE",
-                   "mainEntityOfPage": url, "url": url, "image": f"{SITE}/images/photos/{POST_PHOTO[x['slug']][0]}.webp",
+                   "keywords": ", ".join([x["keyword"]] + x.get("tags", [])), "datePublished": date, "dateModified": date, "inLanguage": "en-KE",
+                   "wordCount": words, "mainEntityOfPage": url, "url": url, "image": f"{SITE}/images/photos/{POST_PHOTO[x['slug']][0]}.webp",
                    "author": {"@id": SITE + "/#organization"}, "publisher": {"@id": SITE + "/#organization"}}
+        order_q = "order?seo=growth" if x.get("seo") else "order"
+        body = fill(x["body"], x)
+        if "quick-order" not in body:
+            body += fill("[[ORDER]]", x)
         pages["blog/" + x["slug"]] = page("blog/" + x["slug"], x["title"] + " | Protech Digital", x["desc"],
           f"""<section class="page-hero"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li><a href="{{pre}}blog">Blog</a></li><li aria-current="page">{esc(cap(x['keyword']))}</li></ol></nav>
   <h1>{esc(cap(x['h1']))}</h1>
   <p class="lede">{esc(x['lede'])}</p>
-  <p class="post-meta">By Protech Digital &middot; <time datetime="{DATE}">1 December 2026</time> &middot; {max(3, round(words / 200))} min read</p>
-  <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Order your website</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp us</a></div>
+  <p class="post-meta">By Protech Digital &middot; <time datetime="{date}">{nice_date}</time> &middot; {max(3, round(words / 200))} min read</p>
+  <div class="hero-actions"><a class="btn btn-green btn-lg" href="#order-now">{"Get to #1 on Google" if x.get("seo") else "Order your website"}</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp {PHONE_H}</a></div>
 </div></section>
 <section class="section"><div class="wrap"><article class="prose post">
 <figure class="post-hero">{photo(POST_PHOTO[x['slug']][0], POST_PHOTO[x['slug']][1], eager=True, sizes="(max-width: 820px) 100vw, 760px")}</figure>
-{fill(x['body'])}
+{body}
 <h2>Frequently asked questions</h2>
 {faq_block(faq)}
+{tag_list(x)}
 </article></div></section>
 <section class="section soft"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Keep reading</span><h2>Related guides</h2></div>
@@ -715,21 +773,77 @@ def build():
           depth=1, og_type="article", crumbs=[("blog", "Blog"), ("blog/" + x["slug"], cap(x["keyword"]))],
           schema=[article, faq_schema(faq)])
 
+    all_tags = sorted(tags.items(), key=lambda kv: (-len(kv[1]["posts"]), kv[1]["name"]))
+    def tag_cloud(skip=None, limit=40):
+        return '<nav class="post-tags tag-cloud" aria-label="All topics">' + "".join(
+            f'<a href="{{pre}}blog/tag/{k}">{esc(v["name"])}</a>' for k, v in all_tags[:limit] if k != skip) + "</nav>"
+    SPECIAL = {"seo": "SEO", "mpesa": "M-Pesa", "m-pesa": "M-Pesa", "ui": "UI", "ux": "UX", "ssl": "SSL", "gmb": "GMB", "cbd": "CBD",
+               "vps": "VPS", "ngo": "NGO", "sme": "SME", "api": "API", "stk": "STK", "b2b": "B2B", "wordpress": "WordPress",
+               "woocommerce": "WooCommerce", "e-commerce": "E-commerce", "ecommerce": "Ecommerce", ".co.ke": ".co.ke", "kenic": "KeNIC",
+               "lipa": "Lipa", "na": "na", "pole": "pole", "rongai": "Rongai", "vs": "vs", "near": "near", "me": "me"}
+    SMALL = {"in", "on", "of", "and", "for", "to", "a", "the", "with", "my", "near", "me", "vs", "per", "or", "at", "pole", "na"}
+    def pretty(t):
+        out = []
+        for i, w in enumerate(t.split()):
+            lw = w.lower()
+            if lw in SPECIAL and not (i == 0 and lw in SMALL): out.append(SPECIAL[lw])
+            elif lw in SMALL and i: out.append(lw)
+            else: out.append(w[:1].upper() + w[1:])
+        return " ".join(out)
+    def more_for(ps):
+        seen = {x["slug"] for x in ps}; out = []
+        for x in ps:
+            for r in x["related"]:
+                if r not in seen and len(out) < 3:
+                    seen.add(r); out.append(by_slug[r])
+        return out
+    for k, v in tags.items():
+        name, ps = v["name"], v["posts"]
+        nice = pretty(name)
+        seo_tag = any(w in name.lower() for w in ("seo", "google", "rank"))
+        n = len(ps)
+        intro = (f"Looking for {nice}? Below are our in-depth guides on {nice}, written for Kenyan businesses in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and across Kenya. "
+                 f"Each guide explains costs, what to look for and how to get results fast. When you are ready, order online in minutes or call {PHONE_H}.")
+        pages[f"blog/tag/{k}"] = page(f"blog/tag/{k}",
+          f"{nice}: Guides, Prices & Tips | Protech Digital",
+          f"{nice}: {n} expert guide{'s' if n > 1 else ''} with prices, tips and FAQs for Kenyan businesses. Order online or call {PHONE_H}.",
+          f"""<section class="page-hero"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li><a href="{{pre}}blog">Blog</a></li><li aria-current="page">{esc(nice)}</li></ol></nav>
+  <span class="eyebrow">Topic</span>
+  <h1>{esc(nice)}</h1>
+  <p class="lede">{esc(intro)}</p>
+  <div class="hero-actions"><a class="btn btn-green btn-lg" href="#order-now">{"Get to #1 on Google" if seo_tag else "Order your website"}</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp {PHONE_H}</a></div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2>Guides about {esc(nice)}</h2></div>
+  <div class="grid g3">{"".join(post_card(x) for x in ps)}</div>
+  {('<div class="section-head" style="margin-top:48px"><h2>Related guides</h2></div><div class="grid g3">' + "".join(post_card(x) for x in more_for(ps)) + "</div>") if more_for(ps) else ""}
+</div></section>
+<section class="section soft"><div class="wrap prose">{fill("[[ORDER]]", {"seo": seo_tag})}</div></section>
+<section class="section"><div class="wrap"><div class="section-head"><h2>More topics</h2></div>{tag_cloud(skip=k)}</div></section>""",
+          depth=2, crumbs=[("blog", "Blog"), (f"blog/tag/{k}", nice)],
+          schema=[{"@context": "https://schema.org", "@type": "CollectionPage", "name": nice, "url": f"{SITE}/blog/tag/{k}",
+                   "about": name, "hasPart": [{"@type": "BlogPosting", "headline": x["title"], "url": f"{SITE}/blog/{x['slug']}"} for x in ps]}])
+
     pages["blog"] = page("blog",
-      "Web Design Blog Kenya: Website Prices, Tips & Guides | Protech Digital",
-      "Guides for Kenyan businesses: website design prices in Kenya, choosing web designers in Nairobi, e-commerce, SEO and getting more clients online.",
+      "Web Design & SEO Blog Kenya: Prices, Tips & Guides | Protech Digital",
+      "Guides for Kenyan businesses: website design prices in Kenya, SEO services and costs, M-Pesa websites, hosting, choosing web designers and getting more clients online.",
       f"""<section class="page-hero"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li aria-current="page">Blog</li></ol></nav>
-  <h1>Website design guides for Kenyan businesses</h1>
-  <p class="lede">Honest advice on website design in Kenya: what it costs, how to choose web designers, and how to turn your website into a source of paying clients.</p>
+  <h1>Website design and SEO guides for Kenyan businesses</h1>
+  <p class="lede">Honest advice on website design and SEO in Kenya: what it costs, how to choose the right team, and how to turn your website into a source of paying clients.</p>
   <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Order your website</a></div>
 </div></section>
 <section class="section"><div class="wrap"><div class="grid g3">{"".join(post_card(x) for x in POSTS)}</div></div></section>
+<section class="section soft"><div class="wrap"><div class="section-head"><h2>Browse by topic</h2></div>{tag_cloud(limit=400)}</div></section>
 {cta_band()}""",
       crumbs=[("blog", "Blog")],
       schema=[{"@context": "https://schema.org", "@type": "Blog", "name": "Protech Digital Blog", "url": SITE + "/blog",
                "publisher": {"@id": SITE + "/#organization"},
-               "blogPost": [{"@type": "BlogPosting", "headline": x["title"], "url": f"{SITE}/blog/{x['slug']}", "datePublished": DATE} for x in POSTS]}])
+               "blogPost": [{"@type": "BlogPosting", "headline": x["title"], "url": f"{SITE}/blog/{x['slug']}", "datePublished": x.get("date", DATE)} for x in POSTS]}])
+
+    if "--blog-only" in sys.argv:
+        pages = {k: v for k, v in pages.items() if k == "blog" or k.startswith("blog/")}
 
     for path, content in pages.items():
         f = ROOT / ("blog/index.html" if path == "blog" else path + ".html")
@@ -743,10 +857,10 @@ def build():
             content = content.replace('href="services/', 'href="/services/')
         f.write_text(content, encoding="utf-8")
 
-    urls = ["", "services/web-development", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"] + ["blog"] + ["blog/" + x["slug"] for x in POSTS]
+    urls = ["", "services/web-development", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"] + ["blog"] + ["blog/" + x["slug"] for x in POSTS] + ["blog/tag/" + k for k, _ in all_tags]
     home_img = f"<image:image><image:loc>{SITE}/images/share-logo.jpg</image:loc><image:title>Website designers in Kenya | Protech Digital</image:title><image:caption>Protech Digital, website designers in Kenya: web design, SEO and digital marketing in Nairobi</image:caption></image:image>"
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(
-        f"  <url><loc>{SITE}/{u}</loc><lastmod>2026-12-01</lastmod><changefreq>{'weekly' if not u else 'monthly'}</changefreq><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.8' if u.startswith('blog') else '0.6'}</priority>{home_img if not u else ''}</url>\n" for u in urls) + "</urlset>\n"
+        f"  <url><loc>{SITE}/{u}</loc><lastmod>{'2026-12-11' if u.startswith('blog') else '2026-12-01'}</lastmod><changefreq>{'weekly' if not u else 'monthly'}</changefreq><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.5' if u.startswith('blog/tag') else '0.8' if u.startswith('blog') else '0.6'}</priority>{home_img if not u else ''}</url>\n" for u in urls) + "</urlset>\n"
     (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
     print("built", len(pages), "pages")
 

@@ -57,6 +57,18 @@
     boxes.forEach(function (b) { io.observe(b); });
   };
   window.startSlides();
+  // Blog quick-order form: keep contact details out of the URL, hand them to the order page.
+  document.querySelectorAll("form[data-quick-order]").forEach(function (f) {
+    f.addEventListener("submit", function () {
+      var d = {};
+      f.querySelectorAll("[data-qo]").forEach(function (el) { if (el.value.trim()) d[el.getAttribute("data-qo")] = el.value.trim(); });
+      try { sessionStorage.setItem("qo", JSON.stringify(d)); } catch (e) {}
+      var none = f.querySelector('input[name="design"][value="none"]:checked');
+      if (none && !f.querySelector('input[name="hosting"]')) {
+        var h = document.createElement("input"); h.type = "hidden"; h.name = "hosting"; h.value = "none"; f.appendChild(h);
+      }
+    });
+  });
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
   // Contact form via FormSubmit AJAX (falls back to a normal POST without JS)

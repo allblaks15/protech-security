@@ -217,6 +217,10 @@
     if (params.get("marketing")) setRadio("wantMarketing", "yes");
     if (params.get("domainOption") === "own") setRadio("domainOption", "own");
     if (params.get("domain")) $("#domain").value = params.get("domain");
+    try {
+      var qo = JSON.parse(sessionStorage.getItem("qo") || "{}");
+      ["name", "phone", "email"].forEach(function (k) { if (qo[k] && !$("#" + k).value) $("#" + k).value = qo[k]; });
+    } catch (e) {}
     form.addEventListener("input", render);
     form.addEventListener("change", render);
     render();
