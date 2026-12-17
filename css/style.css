@@ -464,3 +464,6 @@ textarea { min-height: 110px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) { .poster-cta { animation: none; } .poster:hover { transform: none; } }
 .poster-note { text-align: center; margin: 26px 0 0; color: #c3cfe4; }
 .poster-note a { color: #4ade80; }
+.hero-poster img { aspect-ratio: auto; object-fit: contain; }
+.hero-poster a { display: block; border-radius: 22px; transition: transform .2s; }
+.hero-poster a:hover { transform: translateY(-4px); }
