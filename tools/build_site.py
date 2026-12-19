@@ -54,6 +54,36 @@ MARK = '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect wid
 
 NAV = [("services/website-design-company-kenya", "Web Development"), ("services/seo", "SEO"), ("services/digital-marketing", "Digital Marketing"), ("pricing", "Pricing"), ("about", "About"), ("contact", "Contact")]
 
+MENU = [
+ ("services/website-design-company-kenya", "Web Design", [
+   ("services/website-design-company-kenya", "Website design company"), ("services/ecommerce-website-design-kenya", "E-commerce websites"),
+   ("services/mpesa-integration-kenya", "M-Pesa integration"), ("services/website-redesign-kenya", "Website redesign"),
+   ("services/website-maintenance-kenya", "Website maintenance"), ("services/web-hosting-domains-kenya", "Hosting &amp; domains"),
+   ("website-cost-calculator-kenya", "Website cost calculator")]),
+ ("services/seo", "SEO", [
+   ("services/seo", "SEO services"), ("services/local-seo-google-business-profile-kenya", "Local SEO &amp; Google Maps"),
+   ("blog/seo-prices-in-kenya", "SEO prices in Kenya"), ("blog/website-not-showing-on-google-kenya", "Not showing on Google?")]),
+ ("services/digital-marketing", "Marketing", [
+   ("services/digital-marketing", "Digital marketing"), ("services/google-ads-management-kenya", "Google Ads management"),
+   ("services/social-media-marketing-kenya", "Social media marketing")]),
+ ("locations", "Locations", [
+   ("locations/web-design-seo-nairobi", "Nairobi"), ("locations/web-design-seo-westlands", "Westlands"), ("locations/web-design-seo-kilimani", "Kilimani"),
+   ("locations/web-design-seo-thika", "Thika"), ("locations/web-design-seo-mombasa", "Mombasa"), ("locations/web-design-seo-kisumu", "Kisumu"),
+   ("locations/web-design-seo-nakuru", "Nakuru"), ("locations/web-design-seo-eldoret", "Eldoret"), ("locations", "All 38 locations &rarr;")]),
+ ("pricing", "Pricing", []), ("blog", "Blog", []), ("about", "About", []), ("contact", "Contact", []),
+]
+def nav_items(pre, cur):
+    out = []
+    for u, n, sub in MENU:
+        here = cur == u or any(cur == s for s, _ in sub) or (u == "locations" and str(cur).startswith("locations"))
+        ac = ' aria-current="page"' if here else ""
+        if not sub:
+            out.append(f'<li><a href="{pre}{u}"{ac}>{n}</a></li>')
+        else:
+            items = "".join(f'<li><a href="{pre}{s}">{sn}</a></li>' for s, sn in sub)
+            out.append(f'<li class="has-sub"><a href="{pre}{u}"{ac} aria-haspopup="true">{n}</a><ul class="sub">{items}</ul></li>')
+    return "".join(out)
+
 ORG = {
  "@context": "https://schema.org", "@type": "ProfessionalService", "@id": SITE + "/#organization",
  "name": BRAND, "alternateName": ["Protech Digital Kenya", "Protech Digital website designers in Kenya"], "url": SITE + "/", "logo": SITE + "/images/icon-512.png",
@@ -74,8 +104,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
             {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + "/" + u} for i, (u, n) in enumerate([("", "Home")] + crumbs)]})
     ld += list(schema)
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
-    nav_html = "".join(
-        f'<li><a href="{pre}{u}"{" aria-current=\"page\"" if u == nav else ""}>{n}</a></li>' for u, n in NAV)
+    nav_html = nav_items(pre, nav or path)
     script_html = "".join(f'<script src="{pre}{s}" defer></script>\n' for s in scripts)
     robots = "noindex,nofollow" if noindex else "index,follow,max-image-preview:large"
     return f"""<!doctype html>
@@ -109,7 +138,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
-<link rel="stylesheet" href="{pre}css/style.css?v=9">
+<link rel="stylesheet" href="{pre}css/style.css?v=10">
 {ld_html}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
