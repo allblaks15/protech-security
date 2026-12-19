@@ -467,3 +467,15 @@ textarea { min-height: 110px; resize: vertical; }
 .hero-poster img { aspect-ratio: auto; object-fit: contain; }
 .hero-poster a { display: block; border-radius: 22px; transition: transform .2s; }
 .hero-poster a:hover { transform: translateY(-4px); }
+
+/* Website cost calculator + location pages */
+.calc { display: grid; grid-template-columns: 1fr; gap: 18px; max-width: 980px; margin: 0 auto; }
+.calc fieldset { border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin: 0; }
+.calc legend { font-weight: 700; padding: 0 6px; }
+.calc-out { background: #0a1630; color: #fff; border-radius: 16px; padding: 20px; display: grid; gap: 10px; }
+.calc-out > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.12); padding-bottom: 8px; }
+.calc-out strong { color: #22c55e; font-size: 1.15rem; white-space: nowrap; }
+.calc-out .sm { color: #cbd5e1; margin: 0; font-size: .85rem; }
+@media (min-width: 900px) { .calc { grid-template-columns: 1.4fr 1fr; } .calc-out { grid-column: 2; grid-row: 1 / span 5; align-self: start; position: sticky; top: 90px; } .calc fieldset { grid-column: 1; } }
+.post ul.search-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.post ul.search-list li { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 6px 12px; margin: 0; font-size: .92rem; }

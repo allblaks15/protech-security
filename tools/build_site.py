@@ -109,7 +109,7 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
-<link rel="stylesheet" href="{pre}css/style.css?v=8">
+<link rel="stylesheet" href="{pre}css/style.css?v=9">
 {ld_html}</head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -134,19 +134,27 @@ def page(path, title, desc, body, *, depth=0, nav=None, schema=(), noindex=False
     </div>
     <div><h2>Services</h2><ul>
       <li><a href="{pre}services/website-design-company-kenya">Website design &amp; development</a></li>
+      <li><a href="{pre}services/ecommerce-website-design-kenya">E-commerce websites</a></li>
+      <li><a href="{pre}services/mpesa-integration-kenya">M-Pesa integration</a></li>
       <li><a href="{pre}services/seo">SEO services</a></li>
+      <li><a href="{pre}services/local-seo-google-business-profile-kenya">Local SEO &amp; Google Maps</a></li>
+      <li><a href="{pre}services/google-ads-management-kenya">Google Ads</a></li>
+      <li><a href="{pre}services/social-media-marketing-kenya">Social media marketing</a></li>
       <li><a href="{pre}services/digital-marketing">Digital marketing</a></li>
-      <li><a href="{pre}pricing">Hosting &amp; domains</a></li>
+      <li><a href="{pre}services/web-hosting-domains-kenya">Hosting &amp; domains</a></li>
+      <li><a href="{pre}services/website-redesign-kenya">Website redesign</a></li>
+      <li><a href="{pre}services/website-maintenance-kenya">Website maintenance</a></li>
     </ul></div>
     <div><h2>Company</h2><ul>
       <li><a href="{pre}about">About us</a></li>
       <li><a href="{pre}contact">Contact</a></li>
       <li><a href="{pre}order">Order online</a></li>
+      <li><a href="{pre}website-cost-calculator-kenya">Website cost calculator</a></li>
       <li><a href="{pre}blog">Blog &amp; guides</a></li>
       <li><a href="{pre}terms">Terms &amp; payment policy</a></li>
     </ul></div>
     <div><h2>Where we work</h2><ul>
-      <li>Nairobi CBD &amp; Westlands</li><li>Kilimani, Upper Hill &amp; Karen</li><li>Mombasa, Kisumu, Nakuru</li><li>Clients across Kenya, online</li>
+      <li><a href="{pre}locations/web-design-seo-nairobi">Nairobi</a></li><li><a href="{pre}locations/web-design-seo-westlands">Westlands</a></li><li><a href="{pre}locations/web-design-seo-kilimani">Kilimani</a></li><li><a href="{pre}locations/web-design-seo-thika">Thika</a></li><li><a href="{pre}locations/web-design-seo-mombasa">Mombasa</a></li><li><a href="{pre}locations/web-design-seo-kisumu">Kisumu</a></li><li><a href="{pre}locations/web-design-seo-nakuru">Nakuru</a></li><li><a href="{pre}locations/web-design-seo-eldoret">Eldoret</a></li><li><a href="{pre}locations">All locations &rarr;</a></li>
     </ul></div>
   </div>
   <div class="foot-bottom"><span>&copy; <span data-year>2026</span> {BRAND}. All rights reserved.</span><span>Secure payments by Paystack: M-Pesa &amp; cards</span></div>
@@ -773,6 +781,14 @@ def build():
           depth=1, og_type="article", crumbs=[("blog", "Blog"), ("blog/" + x["slug"], cap(x["keyword"]))],
           schema=[article, faq_schema(faq)])
 
+    import landing
+    page_tags = landing.register_tags(tags, tslug)
+    def land_card(x):
+        if "key" in x:
+            pth, ttl, txt, eb = landing.loc_path(x), f"Web design & SEO in {x['name']}", x["intro"].split(". ")[0] + ".", "Location"
+        else:
+            pth, ttl, txt, eb = landing.svc_path(x), x["name"], fill(x["lede"]).split(". ")[0].rstrip(".") + ".", "Service"
+        return f'<article class="card"><span class="eyebrow">{eb}</span><h3><a href="{{pre}}{pth}">{esc(ttl)}</a></h3><p>{esc(txt)}</p><a class="more" href="{{pre}}{pth}">Learn more &rarr;</a></article>'
     all_tags = sorted(tags.items(), key=lambda kv: (-len(kv[1]["posts"]), kv[1]["name"]))
     def tag_cloud(skip=None, limit=40):
         return '<nav class="post-tags tag-cloud" aria-label="All topics">' + "".join(
@@ -797,16 +813,21 @@ def build():
                 if r not in seen and len(out) < 3:
                     seen.add(r); out.append(by_slug[r])
         return out
+    LOC_CLOUD = '<nav class="post-tags tag-cloud" aria-label="Locations">' + "".join(
+        f'<a href="{{pre}}{landing.loc_path(l)}">{esc(l["name"])}</a>' for l in landing.LOCATIONS) + '<a href="{pre}locations">All locations &rarr;</a></nav>'
     for k, v in tags.items():
-        name, ps = v["name"], v["posts"]
+        name, ps, lp = v["name"], v["posts"], v.get("pages", [])
         nice = pretty(name)
         seo_tag = any(w in name.lower() for w in ("seo", "google", "rank"))
         n = len(ps)
-        intro = (f"Looking for {nice}? Below are our in-depth guides on {nice}, written for Kenyan businesses in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and across Kenya. "
+        extra = [by_slug[r] for x in lp for r in x.get("related", []) if r in by_slug]
+        extra = [x for i, x in enumerate(extra) if x not in ps and x not in extra[:i]][:3]
+        intro = (f"Looking for {nice}? Below are our services and in-depth guides on {nice}, written for Kenyan businesses in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and across Kenya. "
                  f"Each guide explains costs, what to look for and how to get results fast. When you are ready, order online in minutes or call {PHONE_H}.")
         pages[f"blog/tag/{k}"] = page(f"blog/tag/{k}",
           f"{nice}: Guides, Prices & Tips | Protech Digital",
-          f"{nice}: {n} expert guide{'s' if n > 1 else ''} with prices, tips and FAQs for Kenyan businesses. Order online or call {PHONE_H}.",
+          (f"{nice}: {n} expert guide{'s' if n > 1 else ''} with prices, tips and FAQs for Kenyan businesses. Order online or call {PHONE_H}." if n else
+           f"{nice}: prices, packages and expert help for Kenyan businesses. See what's included, order online or call {PHONE_H}."),
           f"""<section class="page-hero"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="{{pre}}">Home</a></li><li><a href="{{pre}}blog">Blog</a></li><li aria-current="page">{esc(nice)}</li></ol></nav>
   <span class="eyebrow">Topic</span>
@@ -815,15 +836,22 @@ def build():
   <div class="hero-actions"><a class="btn btn-green btn-lg" href="#order-now">{"Get to #1 on Google" if seo_tag else "Order your website"}</a><a class="btn btn-ghost btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_SVG}WhatsApp {PHONE_H}</a></div>
 </div></section>
 <section class="section"><div class="wrap">
-  <div class="section-head"><h2>Guides about {esc(nice)}</h2></div>
-  <div class="grid g3">{"".join(post_card(x) for x in ps)}</div>
-  {('<div class="section-head" style="margin-top:48px"><h2>Related guides</h2></div><div class="grid g3">' + "".join(post_card(x) for x in more_for(ps)) + "</div>") if more_for(ps) else ""}
+  {('<div class="section-head"><h2>' + esc(nice) + ': services &amp; locations</h2></div><div class="grid g3">' + "".join(land_card(x) for x in lp) + '</div><div style="height:40px"></div>') if lp else ""}
+  {('<div class="section-head"><h2>Guides about ' + esc(nice) + '</h2></div><div class="grid g3">' + "".join(post_card(x) for x in ps) + "</div>") if ps else ""}
+  {('<div class="section-head" style="margin-top:48px"><h2>Related guides</h2></div><div class="grid g3">' + "".join(post_card(x) for x in (more_for(ps) if ps else extra)) + "</div>") if (more_for(ps) if ps else extra) else ""}
 </div></section>
 <section class="section soft"><div class="wrap prose">{fill("[[ORDER]]", {"seo": seo_tag})}</div></section>
-<section class="section"><div class="wrap"><div class="section-head"><h2>More topics</h2></div>{tag_cloud(skip=k)}</div></section>""",
+<section class="section"><div class="wrap"><div class="section-head"><h2>More topics</h2></div>{tag_cloud(skip=k)}
+<div class="section-head" style="margin-top:32px"><h2>Where we work</h2></div>{LOC_CLOUD}</div></section>""",
           depth=2, crumbs=[("blog", "Blog"), (f"blog/tag/{k}", nice)],
           schema=[{"@context": "https://schema.org", "@type": "CollectionPage", "name": nice, "url": f"{SITE}/blog/tag/{k}",
-                   "about": name, "hasPart": [{"@type": "BlogPosting", "headline": x["title"], "url": f"{SITE}/blog/{x['slug']}"} for x in ps]}])
+                   "about": name, "hasPart": [{"@type": "BlogPosting", "headline": x["title"], "url": f"{SITE}/blog/{x['slug']}"} for x in ps]
+                   + [{"@type": "WebPage", "url": f"{SITE}/" + (landing.loc_path(x) if "key" in x else landing.svc_path(x))} for x in lp]}])
+    from types import SimpleNamespace
+    h = SimpleNamespace(page=page, kes=kes, PRICING=PRICING, fill=fill, tslug=tslug, esc=esc, pretty=pretty, icon=icon, post_card=post_card,
+                        by_slug=by_slug, price_cards=price_cards, SITE=SITE, BRAND=BRAND, PHONE=PHONE, PHONE_H=PHONE_H, WA=WA, WA_SVG=WA_SVG,
+                        photo=photo, STEPS=STEPS, faq_block=faq_block, faq_schema=faq_schema, cta_band=cta_band, PAIN=PAIN)
+    pages.update(landing.render(h, tags, page_tags))
 
     pages["blog"] = page("blog",
       "Web Design & SEO Blog Kenya: Prices, Tips & Guides | Protech Digital",
@@ -835,7 +863,8 @@ def build():
   <div class="hero-actions"><a class="btn btn-green btn-lg" href="{{pre}}order">Order your website</a></div>
 </div></section>
 <section class="section"><div class="wrap"><div class="grid g3">{"".join(post_card(x) for x in POSTS)}</div></div></section>
-<section class="section soft"><div class="wrap"><div class="section-head"><h2>Browse by topic</h2></div>{tag_cloud(limit=400)}</div></section>
+<section class="section soft"><div class="wrap"><div class="section-head"><h2>Browse by topic</h2></div>{tag_cloud(limit=400)}
+<div class="section-head" style="margin-top:32px"><h2>Where we work</h2></div>{LOC_CLOUD}</div></section>
 {cta_band()}""",
       crumbs=[("blog", "Blog")],
       schema=[{"@context": "https://schema.org", "@type": "Blog", "name": "Protech Digital Blog", "url": SITE + "/blog",
@@ -843,10 +872,11 @@ def build():
                "blogPost": [{"@type": "BlogPosting", "headline": x["title"], "url": f"{SITE}/blog/{x['slug']}", "datePublished": x.get("date", DATE)} for x in POSTS]}])
 
     if "--blog-only" in sys.argv:
-        pages = {k: v for k, v in pages.items() if k == "blog" or k.startswith("blog/")}
+        keep = set(landing.paths())
+        pages = {k: v for k, v in pages.items() if k == "blog" or k.startswith("blog/") or k in keep}
 
     for path, content in pages.items():
-        f = ROOT / ("blog/index.html" if path == "blog" else path + ".html")
+        f = ROOT / (path + "/index.html" if path in ("blog", "locations") else path + ".html")
         f.parent.mkdir(parents=True, exist_ok=True)
         # 404 is served at any depth, so use root-absolute paths there
         if path == "404":
@@ -857,10 +887,11 @@ def build():
             content = content.replace('href="services/', 'href="/services/')
         f.write_text(content, encoding="utf-8")
 
-    urls = ["", "services/website-design-company-kenya", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"] + ["blog"] + ["blog/" + x["slug"] for x in POSTS] + ["blog/tag/" + k for k, _ in all_tags]
+    urls = ["", "services/website-design-company-kenya", "services/seo", "services/digital-marketing", "pricing", "order", "about", "contact", "terms"] + ["blog"] + ["blog/" + x["slug"] for x in POSTS] + ["blog/tag/" + k for k, _ in all_tags] + landing.paths()
+    NEW = set(landing.paths())
     home_img = f"<image:image><image:loc>{SITE}/images/share-logo.jpg</image:loc><image:title>Website designers in Kenya | Protech Digital</image:title><image:caption>Protech Digital, website designers in Kenya: web design, SEO and digital marketing in Nairobi</image:caption></image:image>"
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(
-        f"  <url><loc>{SITE}/{u}</loc><lastmod>{'2026-12-11' if u.startswith('blog') else '2026-12-01'}</lastmod><changefreq>{'weekly' if not u else 'monthly'}</changefreq><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.5' if u.startswith('blog/tag') else '0.8' if u.startswith('blog') else '0.6'}</priority>{home_img if not u else ''}</url>\n" for u in urls) + "</urlset>\n"
+        f"  <url><loc>{SITE}/{u}</loc><lastmod>{'2026-12-19' if u in NEW else '2026-12-11' if u.startswith('blog') else '2026-12-01'}</lastmod><changefreq>{'weekly' if not u else 'monthly'}</changefreq><priority>{'1.0' if not u else '0.9' if 'services' in u or u in ('order','pricing') else '0.8' if u.startswith('locations') or u == landing.CALC else '0.5' if u.startswith('blog/tag') else '0.8' if u.startswith('blog') else '0.6'}</priority>{home_img if not u else ''}</url>\n" for u in urls) + "</urlset>\n"
     (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
     print("built", len(pages), "pages")
 
